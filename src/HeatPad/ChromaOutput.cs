@@ -36,7 +36,7 @@ internal sealed unsafe class ChromaOutput : IDisposable
         {
             // Synapse stopped: connect again later.
             Disconnect();
-            Status = "Chroma: Synapse service is not active";
+            Status = "Chroma: Synapse not active";
             return $"{device}: -";
         }
         return result switch
@@ -67,7 +67,7 @@ internal sealed unsafe class ChromaOutput : IDisposable
         }
         catch (DllNotFoundException)
         {
-            Status = "Chroma: RzChromaSDK64.dll not found (install Razer Synapse)";
+            Status = "Chroma: no SDK, install Synapse";
             return false;
         }
         if (result != ChromaNative.Success)
@@ -76,7 +76,7 @@ internal sealed unsafe class ChromaOutput : IDisposable
             return false;
         }
         _initialized = true;
-        Status = "Chroma: connected";
+        Status = "Chroma: ok";
         return true;
     }
 

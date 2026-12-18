@@ -14,6 +14,8 @@ internal static class Program
     {
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
+        // The app handles each exception of the UI thread itself: .NET shows no error dialog.
+        Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
         using var mutex = new Mutex(initiallyOwned: true, name: MutexName, createdNew: out bool createdNew);
         if (!createdNew)
         {

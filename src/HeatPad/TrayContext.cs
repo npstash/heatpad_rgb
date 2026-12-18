@@ -6,8 +6,8 @@ namespace HeatPad;
 /// <summary>Runs the update loop and shows the state in the notification area.</summary>
 internal sealed class TrayContext : ApplicationContext
 {
-    // NotifyIcon.Text accepts a maximum of 127 characters.
-    private const int MaxTooltipLength = 127;
+    // NotifyIcon.Text of .NET Framework accepts a maximum of 63 characters. A longer text throws an exception.
+    private const int MaxTooltipLength = 63;
 
     private static readonly TimeSpan IdentifyStep = TimeSpan.FromSeconds(3);
 
@@ -44,6 +44,8 @@ internal sealed class TrayContext : ApplicationContext
             ContextMenuStrip = menu,
             Visible = true,
         };
+        // An exception on the UI thread shows in the tooltip, not in an error dialog.
+        Application.ThreadException += OnThreadException;
         Start();
     }
 
@@ -51,6 +53,7 @@ internal sealed class TrayContext : ApplicationContext
     {
         if (disposing)
         {
+            Application.ThreadException -= OnThreadException;
             _stop.Cancel();
             _timer.Dispose();
             _icon.Visible = false;
@@ -136,12 +139,12 @@ internal sealed class TrayContext : ApplicationContext
         {
             reading = await source.ReadAsync(cancellationToken).ConfigureAwait(true);
             temperatureText = string.Format(
-                CultureInfo.CurrentCulture, "{0:F1} °C ({1})", reading.Value.Celsius, reading.Value.Sensor);
+                CultureInfo.CurrentCulture, "{0:F1} °C {1}", reading.Value.Celsius, ShortName(reading.Value.Sensor));
         }
         catch (Exception error) when (error is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
         {
             reading = null;
-            temperatureText = "Temperature: " + error.Message;
+            temperatureText = "Temp: " + error.Message;
         }
 
         // Two targets can use parts of the same device category: merge their frames into one effect.
@@ -164,11 +167,25 @@ internal sealed class TrayContext : ApplicationContext
         var results = new List<string>();
         foreach (KeyValuePair<ChromaDevice, uint[]> entry in frames)
         {
-            results.Add(_chroma.Show(device: entry.Key, frame: entry.Value));
+            string result = _chroma.Show(device: entry.Key, frame: entry.Value);
+            if (!result.EndsWith(": ok", StringComparison.Ordinal))
+            {
+                results.Add(result);
+            }
         }
 
-        SetText($"{temperatureText}\n{_chroma.Status}\n{string.Join(", ", results)}");
+        string text = $"{temperatureText}\n{_chroma.Status}";
+        SetText(results.Count == 0 ? text : $"{text}\n{string.Join(", ", results)}");
     }
+
+    /// <summary>Gives the last part of a sensor name, e.g. "TZRZ" for "\_SB.PC00.LPCB.EC0.TZRZ".</summary>
+    private static string ShortName(string sensor)
+    {
+        int start = sensor.LastIndexOfAny(['.', '\\']) + 1;
+        return start > 0 && start < sensor.Length ? sensor.Substring(start) : sensor;
+    }
+
+    private void OnThreadException(object sender, ThreadExceptionEventArgs e) => SetText("Error: " + e.Exception.Message);
 
     private void SetText(string text) =>
         _icon.Text = text.Length <= MaxTooltipLength ? text : text.Substring(0, MaxTooltipLength);
