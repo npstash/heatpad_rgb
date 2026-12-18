@@ -1,0 +1,153 @@
+using System.Globalization;
+using HeatPad.Core;
+
+namespace HeatPad;
+
+/// <summary>Runs the update loop and shows the state in the notification area.</summary>
+internal sealed class TrayContext : ApplicationContext
+{
+    // NotifyIcon.Text accepts a maximum of 127 characters.
+    private const int MaxTooltipLength = 127;
+
+    private static readonly TimeSpan IdentifyStep = TimeSpan.FromSeconds(3);
+
+    // Identify mode: one device category at a time shows its color. The other categories are black.
+    private static readonly (ChromaDevice Device, Rgb Color, string ColorName)[] IdentifyColors =
+    [
+        (ChromaDevice.Mousepad, Rgb.Red, "red"),
+        (ChromaDevice.MousepadV2, Rgb.Blue, "blue"),
+        (ChromaDevice.ChromaLink, new Rgb(R: 255, G: 255, B: 255), "white"),
+        (ChromaDevice.Keyboard, new Rgb(R: 255, G: 0, B: 255), "magenta"),
+    ];
+
+    private readonly HeatPadSettings _settings;
+    private readonly ITemperatureSource? _source;
+    private readonly DateTime _startUtc = DateTime.UtcNow;
+    private readonly ChromaOutput _chroma = new();
+    private readonly NotifyIcon _icon;
+    private readonly CancellationTokenSource _stop = new();
+
+    /// <param name="settings">The settings.</param>
+    /// <param name="source">The temperature source. Null starts the identify mode.</param>
+    public TrayContext(HeatPadSettings settings, ITemperatureSource? source)
+    {
+        _settings = settings;
+        _source = source;
+        var menu = new ContextMenuStrip();
+        menu.Items.Add("Exit", image: null, onClick: (_, _) => Stop());
+        _icon = new NotifyIcon
+        {
+            Icon = SystemIcons.Application,
+            Text = "Razer Chroma Heat Pad",
+            ContextMenuStrip = menu,
+            Visible = true,
+        };
+        _ = RunAsync(_stop.Token);
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            _stop.Cancel();
+            _icon.Visible = false;
+            _icon.ContextMenuStrip?.Dispose();
+            _icon.Dispose();
+            _chroma.Dispose();
+            _source?.Dispose();
+            _stop.Dispose();
+        }
+        base.Dispose(disposing);
+    }
+
+    private void Stop()
+    {
+        _stop.Cancel();
+        ExitThread();
+    }
+
+    private async Task RunAsync(CancellationToken cancellationToken)
+    {
+        TimeSpan period = RefreshPeriod.Effective(
+            preferred: TimeSpan.FromMilliseconds(_settings.RefreshMilliseconds),
+            sourcePeriod: _source?.UpdatePeriod ?? TimeSpan.Zero);
+        using var timer = new PeriodicTimer(period);
+        try
+        {
+            do
+            {
+                if (_source is null)
+                {
+                    IdentifyTick();
+                }
+                else
+                {
+                    await TickAsync(source: _source, cancellationToken: cancellationToken).ConfigureAwait(true);
+                }
+            }
+            while (await timer.WaitForNextTickAsync(cancellationToken).ConfigureAwait(true));
+        }
+        catch (OperationCanceledException)
+        {
+            // Exit.
+        }
+    }
+
+    private void IdentifyTick()
+    {
+        int step = (int)((DateTime.UtcNow - _startUtc) / IdentifyStep) % IdentifyColors.Length;
+        (ChromaDevice lit, Rgb litColor, string colorName) = IdentifyColors[step];
+        foreach ((ChromaDevice device, _, _) in IdentifyColors)
+        {
+            var target = new TargetSettings { Device = device };
+            Rgb color = device == lit ? litColor : new Rgb(R: 0, G: 0, B: 0);
+            _ = _chroma.Show(device: device, frame: StripFrame.Solid(target: target, color: color));
+        }
+        SetText($"Identify: {lit} is {colorName}\n{_chroma.Status}");
+    }
+
+    private async Task TickAsync(ITemperatureSource source, CancellationToken cancellationToken)
+    {
+        string temperatureText;
+        TemperatureReading? reading;
+        try
+        {
+            reading = await source.ReadAsync(cancellationToken).ConfigureAwait(true);
+            temperatureText = string.Create(
+                CultureInfo.CurrentCulture, $"{reading.Value.Celsius:F1} °C ({reading.Value.Sensor})");
+        }
+        catch (Exception error) when (error is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
+        {
+            reading = null;
+            temperatureText = "Temperature: " + error.Message;
+        }
+
+        // Two targets can use parts of the same device category: merge their frames into one effect.
+        var frames = new Dictionary<ChromaDevice, uint[]>();
+        foreach (TargetSettings target in _settings.Targets)
+        {
+            uint[] frame = reading is { } r
+                ? StripFrame.Render(
+                    celsius: r.Celsius, target: target, coolCelsius: _settings.CoolCelsius, hotCelsius: _settings.HotCelsius)
+                : StripFrame.Unknown(target);
+            if (frames.TryGetValue(target.Device, out uint[]? merged))
+            {
+                StripFrame.Overlay(destination: merged, source: frame);
+            }
+            else
+            {
+                frames[target.Device] = frame;
+            }
+        }
+        var results = new List<string>();
+        foreach ((ChromaDevice device, uint[] frame) in frames)
+        {
+            results.Add(_chroma.Show(device: device, frame: frame));
+        }
+
+        SetText($"{temperatureText}\n{_chroma.Status}\n{string.Join(", ", results)}");
+    }
+
+    private void SetText(string text) =>
+        _icon.Text = text.Length <= MaxTooltipLength ? text : text[..MaxTooltipLength];
+}

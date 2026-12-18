@@ -1,0 +1,27 @@
+{
+  // The strip is all green at or below this temperature.
+  "coolCelsius": 70,
+  // The strip is all red at or above this temperature.
+  "hotCelsius": 100,
+  // The preferred update period. A slower temperature source makes the period longer.
+  "refreshMilliseconds": 250,
+  "source": {
+    // "thermalZone": the ACPI thermal zones of Windows. Needs no other program.
+    // "libreHardwareMonitor": the web server of LibreHardwareMonitor (Options > Remote Web Server > Run).
+    "kind": "thermalZone",
+    // A part of the thermal zone name, e.g. "CPUZ". null uses the hottest zone.
+    "thermalZone": null,
+    "libreHardwareMonitorUrl": "http://localhost:8085/data.json",
+    // e.g. "/intelcpu/0/temperature/0". null uses the sensor "CPU Package" (or the hottest CPU sensor).
+    "libreHardwareMonitorSensorId": null,
+    "libreHardwareMonitorPeriodMilliseconds": 1000
+  },
+  // The Chroma SDK device categories that show the strip.
+  // device: "mousepad" (15 LEDs), "mousepadV2" (20 LEDs), "chromaLink" (5 LEDs) or "keyboard" (22 columns).
+  // Start the app with --identify to see which category reaches the cooling pad.
+  // firstLed and ledCount select the LEDs of the strip in the category. Omit them to use all LEDs.
+  "targets": [
+    { "device": "mousepad" },
+    { "device": "chromaLink" }
+  ]
+}
