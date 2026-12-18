@@ -23,7 +23,7 @@ internal sealed class DemoSource(double lowCelsius, double highCelsius) : ITempe
 
     public Task<TemperatureReading> ReadAsync(CancellationToken cancellationToken)
     {
-        double cycles = (DateTime.UtcNow - _startUtc) / HalfCycle;
+        double cycles = (DateTime.UtcNow - _startUtc).TotalMilliseconds / HalfCycle.TotalMilliseconds;
         double phase = cycles % 2.0;
         double fraction = phase <= 1.0 ? phase : 2.0 - phase;
         return Task.FromResult(new TemperatureReading(

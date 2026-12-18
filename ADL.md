@@ -13,3 +13,5 @@
 - 20261218-11 Nestor 23699db3d66e Show an all-green strip at or below 60 °C; the middle of the strip is red at 80 °C
 - 20261218-12 Opus-5.5 a23f60bfd0d4 Send the strip to the Chroma SDK category mousepadV2 by default
 - 20261218-13 Nestor 77378a20410c Name the default target coolingPad; it sends to the mousepad category with 20 LEDs
+- 20261218-14 Nestor 651be2aa85b2 Run the app on .NET Framework 4.8, which Windows contains, instead of a self-contained .NET 10 exe
+- 20261218-15 Opus-5.5 651be2aa85b2 Read the settings file with the JSON serializer of the framework, with no other dependency

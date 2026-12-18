@@ -21,15 +21,17 @@ public static class StripFrame
     /// <summary>Gives a frame with one color on the strip.</summary>
     public static uint[] Solid(TargetSettings target, Rgb color)
     {
-        var strip = new Rgb[StripLength(target)];
-        Array.Fill(strip, color);
+        Rgb[] strip = Enumerable.Repeat(color, StripLength(target)).ToArray();
         return Expand(target: target, strip: strip);
     }
 
     /// <summary>Copies each LED of the source frame that is not black into the destination frame.</summary>
     public static void Overlay(uint[] destination, uint[] source)
     {
-        ArgumentOutOfRangeException.ThrowIfNotEqual(source.Length, destination.Length);
+        if (source.Length != destination.Length)
+        {
+            throw new ArgumentException("The two frames must have the same length.", nameof(source));
+        }
         for (int i = 0; i < source.Length; i++)
         {
             if (source[i] != 0)

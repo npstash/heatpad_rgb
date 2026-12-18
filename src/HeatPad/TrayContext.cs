@@ -26,6 +26,8 @@ internal sealed class TrayContext : ApplicationContext
     private readonly ChromaOutput _chroma = new();
     private readonly NotifyIcon _icon;
     private readonly CancellationTokenSource _stop = new();
+    private readonly System.Windows.Forms.Timer _timer = new();
+    private bool _busy;
 
     /// <param name="settings">The settings.</param>
     /// <param name="source">The temperature source. Null starts the identify mode.</param>
@@ -42,7 +44,7 @@ internal sealed class TrayContext : ApplicationContext
             ContextMenuStrip = menu,
             Visible = true,
         };
-        _ = RunAsync(_stop.Token);
+        Start();
     }
 
     protected override void Dispose(bool disposing)
@@ -50,6 +52,7 @@ internal sealed class TrayContext : ApplicationContext
         if (disposing)
         {
             _stop.Cancel();
+            _timer.Dispose();
             _icon.Visible = false;
             _icon.ContextMenuStrip?.Dispose();
             _icon.Dispose();
@@ -63,39 +66,58 @@ internal sealed class TrayContext : ApplicationContext
     private void Stop()
     {
         _stop.Cancel();
+        _timer.Stop();
         ExitThread();
     }
 
-    private async Task RunAsync(CancellationToken cancellationToken)
+    private void Start()
     {
         TimeSpan period = RefreshPeriod.Effective(
             preferred: TimeSpan.FromMilliseconds(_settings.RefreshMilliseconds),
             sourcePeriod: _source?.UpdatePeriod ?? TimeSpan.Zero);
-        using var timer = new PeriodicTimer(period);
+        _timer.Interval = (int)Math.Max(1, period.TotalMilliseconds);
+        _timer.Tick += async (_, _) => await OnTickAsync().ConfigureAwait(true);
+        _timer.Start();
+        _ = OnTickAsync();
+    }
+
+    private async Task OnTickAsync()
+    {
+        // A slow read must not start a second update.
+        if (_busy || _stop.IsCancellationRequested)
+        {
+            return;
+        }
+        _busy = true;
         try
         {
-            do
+            if (_source is null)
             {
-                if (_source is null)
-                {
-                    IdentifyTick();
-                }
-                else
-                {
-                    await TickAsync(source: _source, cancellationToken: cancellationToken).ConfigureAwait(true);
-                }
+                IdentifyTick();
             }
-            while (await timer.WaitForNextTickAsync(cancellationToken).ConfigureAwait(true));
+            else
+            {
+                await TickAsync(source: _source, cancellationToken: _stop.Token).ConfigureAwait(true);
+            }
         }
         catch (OperationCanceledException)
         {
             // Exit.
         }
+        catch (Exception error)
+        {
+            // Show the error in the tooltip. An exception must not stop the app with an error dialog.
+            SetText("Error: " + error.Message);
+        }
+        finally
+        {
+            _busy = false;
+        }
     }
 
     private void IdentifyTick()
     {
-        int step = (int)((DateTime.UtcNow - _startUtc) / IdentifyStep) % IdentifyColors.Length;
+        int step = (int)((DateTime.UtcNow - _startUtc).TotalMilliseconds / IdentifyStep.TotalMilliseconds) % IdentifyColors.Length;
         (ChromaDevice lit, Rgb litColor, string colorName) = IdentifyColors[step];
         foreach ((ChromaDevice device, _, _) in IdentifyColors)
         {
@@ -113,8 +135,8 @@ internal sealed class TrayContext : ApplicationContext
         try
         {
             reading = await source.ReadAsync(cancellationToken).ConfigureAwait(true);
-            temperatureText = string.Create(
-                CultureInfo.CurrentCulture, $"{reading.Value.Celsius:F1} °C ({reading.Value.Sensor})");
+            temperatureText = string.Format(
+                CultureInfo.CurrentCulture, "{0:F1} °C ({1})", reading.Value.Celsius, reading.Value.Sensor);
         }
         catch (Exception error) when (error is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
         {
@@ -140,14 +162,14 @@ internal sealed class TrayContext : ApplicationContext
             }
         }
         var results = new List<string>();
-        foreach ((ChromaDevice device, uint[] frame) in frames)
+        foreach (KeyValuePair<ChromaDevice, uint[]> entry in frames)
         {
-            results.Add(_chroma.Show(device: device, frame: frame));
+            results.Add(_chroma.Show(device: entry.Key, frame: entry.Value));
         }
 
         SetText($"{temperatureText}\n{_chroma.Status}\n{string.Join(", ", results)}");
     }
 
     private void SetText(string text) =>
-        _icon.Text = text.Length <= MaxTooltipLength ? text : text[..MaxTooltipLength];
+        _icon.Text = text.Length <= MaxTooltipLength ? text : text.Substring(0, MaxTooltipLength);
 }

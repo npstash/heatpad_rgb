@@ -25,7 +25,7 @@ public sealed class SettingsTests
               "coolCelsius": 50,
               "hotCelsius": 95,
               "source": { "kind": "libreHardwareMonitor", "libreHardwareMonitorSensorId": "/amdcpu/0/temperature/2" },
-              "targets": [ { "device": "mousepadV2", "firstLed": 2, "ledCount": 10 } ],
+              "targets": [ { "device": "mousepadV2", "firstLed": 2, "ledCount": 10 } ] /* a block comment */
             }
             """;
 
@@ -48,11 +48,14 @@ public sealed class SettingsTests
     [InlineData("""{ "targets": [ { "device": "chromaLink", "firstLed": 3, "ledCount": 3 } ] }""")]
     [InlineData("""{ "unknownSetting": 1 }""")]
     [InlineData("""{ "source": { "kind": "nothing" } }""")]
+    [InlineData("""{ "source": { "kind": "1" } }""")]
+    [InlineData("""{ "targets": [ { "device": "toaster" } ] }""")]
+    [InlineData("""{ "source": { "unknownSetting": 1 } }""")]
+    [InlineData("""{ "coolCelsius": "warm" }""")]
+    [InlineData("""not json""")]
     public void Invalid_settings_are_rejected(string json)
     {
-        Exception error = Record.Exception(() => HeatPadSettings.Parse(json));
-
-        Assert.NotNull(error);
+        Assert.Throws<FormatException>(() => HeatPadSettings.Parse(json));
     }
 
     [Fact]

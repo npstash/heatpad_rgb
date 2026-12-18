@@ -6,7 +6,7 @@ namespace HeatPad;
 /// Reads the ACPI thermal zones of Windows through the performance counters (PDH).
 /// Needs no administrator rights and no other program.
 /// </summary>
-internal sealed partial class ThermalZoneSource : ITemperatureSource
+internal sealed class ThermalZoneSource : ITemperatureSource
 {
     // Tenths of a kelvin. Windows 10 and later.
     private const string HighPrecisionPath = @"\Thermal Zone Information(*)\High Precision Temperature";
@@ -60,7 +60,7 @@ internal sealed partial class ThermalZoneSource : ITemperatureSource
         TemperatureReading? hottest = null;
         foreach ((string name, double value) in ReadInstances())
         {
-            if (_zoneFilter is not null && !name.Contains(_zoneFilter, StringComparison.OrdinalIgnoreCase))
+            if (_zoneFilter is not null && name.IndexOf(_zoneFilter, StringComparison.OrdinalIgnoreCase) < 0)
             {
                 continue;
             }
@@ -124,19 +124,19 @@ internal sealed partial class ThermalZoneSource : ITemperatureSource
         public double DoubleValue;
     }
 
-    [LibraryImport("pdh.dll", StringMarshalling = StringMarshalling.Utf16)]
-    private static partial uint PdhOpenQueryW(string? dataSource, nint userData, out nint query);
+    [DllImport("pdh.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
+    private static extern uint PdhOpenQueryW(string? dataSource, nint userData, out nint query);
 
-    [LibraryImport("pdh.dll", StringMarshalling = StringMarshalling.Utf16)]
-    private static partial uint PdhAddEnglishCounterW(nint query, string path, nint userData, out nint counter);
+    [DllImport("pdh.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
+    private static extern uint PdhAddEnglishCounterW(nint query, string path, nint userData, out nint counter);
 
-    [LibraryImport("pdh.dll")]
-    private static partial uint PdhCollectQueryData(nint query);
+    [DllImport("pdh.dll", ExactSpelling = true)]
+    private static extern uint PdhCollectQueryData(nint query);
 
-    [LibraryImport("pdh.dll")]
-    private static unsafe partial uint PdhGetFormattedCounterArrayW(
+    [DllImport("pdh.dll", ExactSpelling = true)]
+    private static extern unsafe uint PdhGetFormattedCounterArrayW(
         nint counter, uint format, ref uint bufferSize, out uint itemCount, CounterValueItem* items);
 
-    [LibraryImport("pdh.dll")]
-    private static partial uint PdhCloseQuery(nint query);
+    [DllImport("pdh.dll", ExactSpelling = true)]
+    private static extern uint PdhCloseQuery(nint query);
 }

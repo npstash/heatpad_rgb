@@ -29,9 +29,14 @@ public static class HeatGradient
     /// <summary>Gives the distance of an LED from the middle of the strip: 0 in the middle, 1 at an edge.</summary>
     public static double DistanceFromMiddle(int index, int ledCount)
     {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(ledCount);
-        ArgumentOutOfRangeException.ThrowIfNegative(index);
-        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, ledCount);
+        if (ledCount < 1)
+        {
+            throw new ArgumentOutOfRangeException(nameof(ledCount), ledCount, "The strip needs one LED or more.");
+        }
+        if (index < 0 || index >= ledCount)
+        {
+            throw new ArgumentOutOfRangeException(nameof(index), index, "The index must be inside the strip.");
+        }
         if (ledCount == 1)
         {
             return 0;
@@ -67,7 +72,7 @@ public static class HeatGradient
         return colors;
     }
 
-    private static double Clamp01(double value) => Math.Clamp(value, 0.0, 1.0);
+    private static double Clamp01(double value) => value < 0.0 ? 0.0 : value > 1.0 ? 1.0 : value;
 
     private static byte ToByte(double fraction) => (byte)Math.Round(Clamp01(fraction) * 255.0);
 }

@@ -12,7 +12,8 @@ internal static class Program
     [STAThread]
     private static int Main(string[] args)
     {
-        ApplicationConfiguration.Initialize();
+        Application.EnableVisualStyles();
+        Application.SetCompatibleTextRenderingDefault(false);
         using var mutex = new Mutex(initiallyOwned: true, name: MutexName, createdNew: out bool createdNew);
         if (!createdNew)
         {
@@ -30,7 +31,7 @@ internal static class Program
                     ? new DemoSource(lowCelsius: settings.CoolCelsius - 10, highCelsius: settings.HotCelsius + 10)
                     : CreateSource(settings.Source);
         }
-        catch (Exception error) when (error is FormatException or System.Text.Json.JsonException or InvalidOperationException or IOException)
+        catch (Exception error) when (error is FormatException or InvalidOperationException or IOException or UnauthorizedAccessException)
         {
             MessageBox.Show(
                 $"{settingsPath}\n\n{error.Message}", "Razer Chroma Heat Pad", MessageBoxButtons.OK, MessageBoxIcon.Error);

@@ -10,5 +10,7 @@
 - The option `--identify` shows which Chroma device category reaches the cooling pad.
 - The option `--demo` sweeps the temperature to show the gradient.
 
+- The app is one exe of approximately 60 KB. It needs only .NET Framework 4.8, a part of Windows.
+
 ### UI changes
 - A tray icon shows the temperature and the Chroma state, and has the command Exit.

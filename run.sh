@@ -25,8 +25,8 @@ case "${1:-}" in
             --results-directory "$assets/test-results" "$@"
         ;;
     build)
-        exec "$dotnet" publish "$dir/src/HeatPad/HeatPad.csproj" -c Release -r win-x64 \
-            -o "$assets/publish"
+        rm -rf "$assets/publish"
+        exec "$dotnet" publish "$dir/src/HeatPad/HeatPad.csproj" -c Release -o "$assets/publish"
         ;;
     *)
         echo "usage: run.sh test|build" >&2

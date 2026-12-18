@@ -1,6 +1,3 @@
-using System.Text.Json;
-using System.Text.Json.Serialization;
-
 namespace HeatPad.Core;
 
 /// <summary>The kind of the temperature source.</summary>
@@ -49,9 +46,6 @@ public static class ChromaDeviceInfo
     public static int Rows(this ChromaDevice device) => device == ChromaDevice.Keyboard ? 6 : 1;
 }
 
-// The settings types use settable properties: the JSON source generator sets each init-only property,
-// also a missing one, and thus replaces the default values with zero.
-
 /// <summary>One device category that shows the strip.</summary>
 public sealed record TargetSettings
 {
@@ -98,10 +92,10 @@ public sealed record HeatPadSettings
         new TargetSettings { Device = ChromaDevice.CoolingPad },
     ];
 
+    /// <summary>Parses the JSON text of the settings file. The text can contain // and /* */ comments.</summary>
     public static HeatPadSettings Parse(string json)
     {
-        HeatPadSettings settings = JsonSerializer.Deserialize(json, SettingsJsonContext.Default.HeatPadSettings)
-            ?? throw new FormatException("The settings file is empty.");
+        HeatPadSettings settings = SettingsFile.Read(JsonText.StripComments(json));
         settings.Validate();
         return settings;
     }
@@ -142,13 +136,3 @@ public sealed record HeatPadSettings
         }
     }
 }
-
-[JsonSourceGenerationOptions(
-    PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
-    UseStringEnumConverter = true,
-    ReadCommentHandling = JsonCommentHandling.Skip,
-    AllowTrailingCommas = true,
-    UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
-    WriteIndented = true)]
-[JsonSerializable(typeof(HeatPadSettings))]
-internal sealed partial class SettingsJsonContext : JsonSerializerContext;

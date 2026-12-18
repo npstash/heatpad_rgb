@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 namespace HeatPad;
 
 /// <summary>The functions of the native Chroma SDK. Razer Synapse installs RzChromaSDK64.dll into System32.</summary>
-internal static unsafe partial class ChromaNative
+internal static unsafe class ChromaNative
 {
     private const string Library = "RzChromaSDK64.dll";
 
@@ -24,46 +24,49 @@ internal static unsafe partial class ChromaNative
     /// <summary>ChromaLink::EFFECT_TYPE CHROMA_CUSTOM, 5 colors.</summary>
     public const int ChromaLinkCustom = 1;
 
-    /// <summary>APPINFOTYPE. The nested Author struct is flat here: the layout is the same.</summary>
+    /// <summary>
+    /// APPINFOTYPE. The nested Author struct is flat here: the layout is the same.
+    /// The strings are UTF-16 in ushort buffers: a char field makes the struct not blittable in .NET Framework.
+    /// </summary>
     [StructLayout(LayoutKind.Sequential)]
     public struct AppInfo
     {
-        public fixed char Title[256];
-        public fixed char Description[1024];
-        public fixed char AuthorName[256];
-        public fixed char AuthorContact[256];
+        public fixed ushort Title[256];
+        public fixed ushort Description[1024];
+        public fixed ushort AuthorName[256];
+        public fixed ushort AuthorContact[256];
         public uint SupportedDevice;
         public uint Category;
     }
 
-    [LibraryImport(Library)]
-    public static partial int Init();
+    [DllImport(Library, CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+    public static extern int Init();
 
-    [LibraryImport(Library)]
-    public static partial int InitSDK(AppInfo* appInfo);
+    [DllImport(Library, CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+    public static extern int InitSDK(AppInfo* appInfo);
 
-    [LibraryImport(Library)]
-    public static partial int UnInit();
-
-    /// <summary>A null effectId applies the effect immediately.</summary>
-    [LibraryImport(Library)]
-    public static partial int CreateMousepadEffect(int effect, uint* param, Guid* effectId);
+    [DllImport(Library, CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+    public static extern int UnInit();
 
     /// <summary>A null effectId applies the effect immediately.</summary>
-    [LibraryImport(Library)]
-    public static partial int CreateKeyboardEffect(int effect, uint* param, Guid* effectId);
+    [DllImport(Library, CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+    public static extern int CreateMousepadEffect(int effect, uint* param, Guid* effectId);
 
     /// <summary>A null effectId applies the effect immediately.</summary>
-    [LibraryImport(Library)]
-    public static partial int CreateChromaLinkEffect(int effect, uint* param, Guid* effectId);
+    [DllImport(Library, CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+    public static extern int CreateKeyboardEffect(int effect, uint* param, Guid* effectId);
 
-    public static void Copy(string text, char* destination, int capacity)
+    /// <summary>A null effectId applies the effect immediately.</summary>
+    [DllImport(Library, CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+    public static extern int CreateChromaLinkEffect(int effect, uint* param, Guid* effectId);
+
+    public static void Copy(string text, ushort* destination, int capacity)
     {
         int length = Math.Min(text.Length, capacity - 1);
         for (int i = 0; i < length; i++)
         {
             destination[i] = text[i];
         }
-        destination[length] = '\0';
+        destination[length] = 0;
     }
 }

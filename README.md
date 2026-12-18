@@ -2,7 +2,7 @@
 
 A Windows tray app that shows the laptop temperature on the LED strip of the Razer Laptop Cooling Pad.
 The app uses the native Razer Chroma SDK (`RzChromaSDK64.dll`) that Razer Synapse installs.
-It has no NuGet dependencies at run time.
+It runs on .NET Framework 4.8, a part of Windows, and has no other dependencies.
 
 ## Colors
 
@@ -27,7 +27,7 @@ The update period is 250 ms. If the temperature source updates more slowly, the 
 
 - Windows 10 or later, x64.
 - Razer Synapse with the Chroma SDK. In Synapse, enable Chroma Connect for the app.
-- No .NET runtime: the exe contains it.
+- .NET Framework 4.8. Windows 10 (version 1903 and later) and Windows 11 contain it.
 
 ## Build
 
@@ -116,6 +116,6 @@ The app reads the source each `libreHardwareMonitorPeriodMilliseconds` (1000 ms)
 
 | Folder | Content |
 |---|---|
-| `src/HeatPad.Core/` | Gradient, settings. Platform-independent. |
+| `src/HeatPad.Core/` | Gradient, settings. netstandard2.0, for the tests on Linux. The exe compiles these sources in. |
 | `src/HeatPad/` | Windows app: Chroma SDK, temperature sources, tray icon. |
 | `tests/HeatPad.Core.Tests/` | Tests of `HeatPad.Core`. |
