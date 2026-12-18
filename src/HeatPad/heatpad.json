@@ -17,11 +17,12 @@
     "libreHardwareMonitorPeriodMilliseconds": 1000
   },
   // The Chroma SDK device categories that show the strip.
-  // device: "mousepad" (15 LEDs), "mousepadV2" (20 LEDs), "chromaLink" (5 LEDs) or "keyboard" (22 columns).
+  // device: "coolingPad" (20 LEDs), "mousepad" (15 LEDs), "mousepadV2" (20 LEDs), "chromaLink" (5 LEDs)
+  // or "keyboard" (22 columns). "coolingPad" sends to the mousepad category of the Chroma SDK:
+  // the SDK has no cooling pad category, and Synapse shows the mousepad category on the cooling pad.
   // Start the app with --identify to see which category reaches the cooling pad.
   // firstLed and ledCount select the LEDs of the strip in the category. Omit them to use all LEDs.
-  // The Razer Laptop Cooling Pad shows the mousepad categories.
   "targets": [
-    { "device": "mousepadV2" }
+    { "device": "coolingPad" }
   ]
 }

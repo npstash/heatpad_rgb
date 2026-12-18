@@ -16,6 +16,9 @@ public enum SourceKind
 /// <summary>A device category of the Chroma SDK that can show the strip.</summary>
 public enum ChromaDevice
 {
+    /// <summary>The Razer Laptop Cooling Pad. Synapse shows the mousepad category on it: same as MousepadV2.</summary>
+    CoolingPad,
+
     /// <summary>Mousepad category, 15 LEDs.</summary>
     Mousepad,
 
@@ -34,6 +37,7 @@ public static class ChromaDeviceInfo
     /// <summary>Gives the number of strip positions (LEDs or columns) of the device category.</summary>
     public static int LedCount(this ChromaDevice device) => device switch
     {
+        ChromaDevice.CoolingPad => 20,
         ChromaDevice.Mousepad => 15,
         ChromaDevice.MousepadV2 => 20,
         ChromaDevice.ChromaLink => 5,
@@ -51,7 +55,7 @@ public static class ChromaDeviceInfo
 /// <summary>One device category that shows the strip.</summary>
 public sealed record TargetSettings
 {
-    public ChromaDevice Device { get; set; } = ChromaDevice.Mousepad;
+    public ChromaDevice Device { get; set; } = ChromaDevice.CoolingPad;
 
     /// <summary>The first LED index of the strip in the device category.</summary>
     public int FirstLed { get; set; }
@@ -91,7 +95,7 @@ public sealed record HeatPadSettings
 
     public IReadOnlyList<TargetSettings> Targets { get; set; } =
     [
-        new TargetSettings { Device = ChromaDevice.MousepadV2 },
+        new TargetSettings { Device = ChromaDevice.CoolingPad },
     ];
 
     public static HeatPadSettings Parse(string json)

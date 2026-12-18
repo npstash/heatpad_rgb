@@ -51,7 +51,7 @@ Restart the app after a change of `heatpad.json`.
 
 The Chroma SDK has no device category for a cooling pad. Synapse sends the effects of one of the old categories to it.
 With Synapse 4, the Razer Laptop Cooling Pad shows the categories `mousepad` and `mousepadV2`.
-`heatpad.json` sends the strip to `mousepadV2`, the category with more LEDs. Do the steps below if the pad stays dark.
+`heatpad.json` sends the strip to `coolingPad`: the category `mousepad` with 20 LEDs. Do the steps below if the pad stays dark.
 
 1. Start `RazerChromaHeatPad.exe --identify`.
 2. The app lights one category at a time, for 3 seconds each:
@@ -81,7 +81,7 @@ If the file does not exist, the app uses the defaults.
 | `hotCelsius` | 100 | The strip is all red at or above this temperature. |
 | `refreshMilliseconds` | 250 | The preferred update period. |
 | `source.kind` | `thermalZone` | The temperature source. See below. |
-| `targets` | `mousepadV2` | The device categories. `firstLed` and `ledCount` select a part of the LEDs. |
+| `targets` | `coolingPad` | The device categories. `firstLed` and `ledCount` select a part of the LEDs. |
 
 ## Temperature sources
 
