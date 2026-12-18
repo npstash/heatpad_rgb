@@ -92,10 +92,10 @@ public sealed record HeatPadSettings
         new TargetSettings { Device = ChromaDevice.CoolingPad },
     ];
 
-    /// <summary>Parses the JSON text of the settings file. The text can contain // and /* */ comments.</summary>
+    /// <summary>Parses the JSON text of the settings file.</summary>
     public static HeatPadSettings Parse(string json)
     {
-        HeatPadSettings settings = SettingsFile.Read(JsonText.StripComments(json));
+        HeatPadSettings settings = SettingsFile.Read(json);
         settings.Validate();
         return settings;
     }

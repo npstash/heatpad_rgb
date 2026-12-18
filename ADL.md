@@ -15,3 +15,4 @@
 - 20261218-13 Nestor 77378a20410c Name the default target coolingPad; it sends to the mousepad category with 20 LEDs
 - 20261218-14 Nestor 651be2aa85b2 Run the app on .NET Framework 4.8, which Windows contains, instead of a self-contained .NET 10 exe
 - 20261218-15 Opus-5.5 651be2aa85b2 Read the settings file with the JSON serializer of the framework, with no other dependency
+- 20261218-16 Nestor 2820a66d64f4 Write the settings file as JSON without comments; the README describes each setting

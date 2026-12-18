@@ -72,16 +72,23 @@ To see the gradient without heat, start `RazerChromaHeatPad.exe --demo`. The tem
 
 ## Settings
 
-The file `heatpad.json` next to the exe holds the settings. The comments in the file describe each setting.
-If the file does not exist, the app uses the defaults.
+The file `heatpad.json` next to the exe holds the settings, in JSON without comments.
+If the file does not exist, the app uses the defaults. A setting that the file does not contain gets its default.
 
 | Setting | Default | Description |
 |---|---|---|
 | `coolCelsius` | 60 | The strip is all green at or below this temperature. |
 | `hotCelsius` | 100 | The strip is all red at or above this temperature. |
-| `refreshMilliseconds` | 250 | The preferred update period. |
-| `source.kind` | `thermalZone` | The temperature source. See below. |
-| `targets` | `coolingPad` | The device categories. `firstLed` and `ledCount` select a part of the LEDs. |
+| `refreshMilliseconds` | 250 | The preferred update period. A slower temperature source makes the period longer. |
+| `source.kind` | `thermalZone` | The temperature source: `thermalZone` or `libreHardwareMonitor`. See below. |
+| `source.thermalZone` | `null` | A part of a thermal zone name. `null` uses the hottest zone. |
+| `source.libreHardwareMonitorUrl` | `http://localhost:8085/data.json` | The data address of LibreHardwareMonitor. |
+| `source.libreHardwareMonitorSensorId` | `null` | The SensorId of the sensor. `null` uses `CPU Package`. |
+| `source.libreHardwareMonitorPeriodMilliseconds` | 1000 | The update period of LibreHardwareMonitor. |
+| `targets` | one `coolingPad` target | The device categories that show the strip. |
+| `targets[].device` | `coolingPad` | `coolingPad` (20 LEDs), `mousepad` (15), `mousepadV2` (20), `chromaLink` (5) or `keyboard` (22 columns). `coolingPad` sends to the mousepad category, see above. |
+| `targets[].firstLed` | 0 | The first LED of the strip in the category. |
+| `targets[].ledCount` | `null` | The number of LEDs of the strip. `null` uses all LEDs from `firstLed` to the end. |
 
 ## Temperature sources
 

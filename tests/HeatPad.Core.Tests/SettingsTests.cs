@@ -21,11 +21,10 @@ public sealed class SettingsTests
     {
         const string json = """
             {
-              // A comment is allowed.
               "coolCelsius": 50,
               "hotCelsius": 95,
               "source": { "kind": "libreHardwareMonitor", "libreHardwareMonitorSensorId": "/amdcpu/0/temperature/2" },
-              "targets": [ { "device": "mousepadV2", "firstLed": 2, "ledCount": 10 } ] /* a block comment */
+              "targets": [ { "device": "mousepadV2", "firstLed": 2, "ledCount": 10 } ]
             }
             """;
 
