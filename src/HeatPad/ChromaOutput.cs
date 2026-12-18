@@ -25,8 +25,8 @@ internal sealed unsafe class ChromaOutput : IDisposable
         {
             result = device switch
             {
-                ChromaDevice.Mousepad => ChromaNative.CreateMousepadEffect(ChromaNative.MousepadCustom, colors, null),
-                ChromaDevice.CoolingPad or ChromaDevice.MousepadV2 => ChromaNative.CreateMousepadEffect(ChromaNative.MousepadCustom2, colors, null),
+                ChromaDevice.CoolingPad or ChromaDevice.Mousepad => ChromaNative.CreateMousepadEffect(ChromaNative.MousepadCustom, colors, null),
+                ChromaDevice.MousepadV2 => ChromaNative.CreateMousepadEffect(ChromaNative.MousepadCustom2, colors, null),
                 ChromaDevice.ChromaLink => ChromaNative.CreateChromaLinkEffect(ChromaNative.ChromaLinkCustom, colors, null),
                 ChromaDevice.Keyboard => ChromaNative.CreateKeyboardEffect(ChromaNative.KeyboardCustom, colors, null),
                 _ => throw new ArgumentOutOfRangeException(nameof(device), device, "Unknown device category."),

@@ -13,7 +13,9 @@ public enum SourceKind
 /// <summary>A device category of the Chroma SDK that can show the strip.</summary>
 public enum ChromaDevice
 {
-    /// <summary>The Razer Laptop Cooling Pad. Synapse shows the mousepad category on it: same as MousepadV2.</summary>
+    /// <summary>
+    /// The Razer Laptop Cooling Pad. Synapse shows the 15 LEDs of the mousepad category on its strip, from right to left.
+    /// </summary>
     CoolingPad,
 
     /// <summary>Mousepad category, 15 LEDs.</summary>
@@ -34,7 +36,7 @@ public static class ChromaDeviceInfo
     /// <summary>Gives the number of strip positions (LEDs or columns) of the device category.</summary>
     public static int LedCount(this ChromaDevice device) => device switch
     {
-        ChromaDevice.CoolingPad => 20,
+        ChromaDevice.CoolingPad => 15,
         ChromaDevice.Mousepad => 15,
         ChromaDevice.MousepadV2 => 20,
         ChromaDevice.ChromaLink => 5,

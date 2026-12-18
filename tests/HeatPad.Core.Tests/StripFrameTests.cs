@@ -8,7 +8,7 @@ public sealed class StripFrameTests
     private static readonly uint Red = Rgb.Red.ToColorRef();
 
     [Theory]
-    [InlineData(ChromaDevice.CoolingPad, 20)]
+    [InlineData(ChromaDevice.CoolingPad, 15)]
     [InlineData(ChromaDevice.Mousepad, 15)]
     [InlineData(ChromaDevice.MousepadV2, 20)]
     [InlineData(ChromaDevice.ChromaLink, 5)]

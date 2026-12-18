@@ -50,8 +50,9 @@ Restart the app after a change of `heatpad.json`.
 ## Find the device category of the cooling pad
 
 The Chroma SDK has no device category for a cooling pad. Synapse sends the effects of one of the old categories to it.
-With Synapse 4, the Razer Laptop Cooling Pad shows the categories `mousepad` and `mousepadV2`.
-`heatpad.json` sends the strip to `coolingPad`: the category `mousepad` with 20 LEDs. Do the steps below if the pad stays dark.
+With Synapse 4, the Razer Laptop Cooling Pad shows the category `mousepad`. Synapse spreads LEDs 0 to 14 over the strip,
+from right to left. It ignores LEDs 15 to 19 of `mousepadV2`. Thus `heatpad.json` sends the strip to `coolingPad`:
+the category `mousepad` with 15 LEDs. Do the steps below if the pad stays dark.
 
 1. Start `RazerChromaHeatPad.exe --identify`.
 2. The app lights one category at a time, for 3 seconds each:
@@ -86,7 +87,7 @@ If the file does not exist, the app uses the defaults. A setting that the file d
 | `source.libreHardwareMonitorSensorId` | `null` | The SensorId of the sensor. `null` uses `CPU Package`. |
 | `source.libreHardwareMonitorPeriodMilliseconds` | 1000 | The update period of LibreHardwareMonitor. |
 | `targets` | one `coolingPad` target | The device categories that show the strip. |
-| `targets[].device` | `coolingPad` | `coolingPad` (20 LEDs), `mousepad` (15), `mousepadV2` (20), `chromaLink` (5) or `keyboard` (22 columns). `coolingPad` sends to the mousepad category, see above. |
+| `targets[].device` | `coolingPad` | `coolingPad` (15 LEDs), `mousepad` (15), `mousepadV2` (20), `chromaLink` (5) or `keyboard` (22 columns). `coolingPad` sends to the mousepad category, see above. |
 | `targets[].firstLed` | 0 | The first LED of the strip in the category. |
 | `targets[].ledCount` | `null` | The number of LEDs of the strip. `null` uses all LEDs from `firstLed` to the end. |
 
