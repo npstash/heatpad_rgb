@@ -11,3 +11,4 @@
 - 20261218-09 Opus-5.5 c0094cb61a0f Send the strip to the Chroma SDK categories that the settings file selects, by default mousepad and chromaLink
 - 20261218-10 Opus-5.5 c0094cb61a0f Show an all-blue strip when the temperature is not available
 - 20261218-11 Nestor 23699db3d66e Show an all-green strip at or below 60 °C; the middle of the strip is red at 80 °C
+- 20261218-12 Opus-5.5 a23f60bfd0d4 Send the strip to the Chroma SDK category mousepadV2 by default

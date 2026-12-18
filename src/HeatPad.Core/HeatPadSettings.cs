@@ -91,8 +91,7 @@ public sealed record HeatPadSettings
 
     public IReadOnlyList<TargetSettings> Targets { get; set; } =
     [
-        new TargetSettings { Device = ChromaDevice.Mousepad },
-        new TargetSettings { Device = ChromaDevice.ChromaLink },
+        new TargetSettings { Device = ChromaDevice.MousepadV2 },
     ];
 
     public static HeatPadSettings Parse(string json)

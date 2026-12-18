@@ -13,7 +13,7 @@ public sealed class SettingsTests
         Assert.Equal(100, settings.HotCelsius);
         Assert.Equal(250, settings.RefreshMilliseconds);
         Assert.Equal(SourceKind.ThermalZone, settings.Source.Kind);
-        Assert.Equal([ChromaDevice.Mousepad, ChromaDevice.ChromaLink], settings.Targets.Select(t => t.Device));
+        Assert.Equal([ChromaDevice.MousepadV2], settings.Targets.Select(t => t.Device));
     }
 
     [Fact]

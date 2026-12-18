@@ -20,8 +20,8 @@
   // device: "mousepad" (15 LEDs), "mousepadV2" (20 LEDs), "chromaLink" (5 LEDs) or "keyboard" (22 columns).
   // Start the app with --identify to see which category reaches the cooling pad.
   // firstLed and ledCount select the LEDs of the strip in the category. Omit them to use all LEDs.
+  // The Razer Laptop Cooling Pad shows the mousepad categories.
   "targets": [
-    { "device": "mousepad" },
-    { "device": "chromaLink" }
+    { "device": "mousepadV2" }
   ]
 }
