@@ -31,6 +31,8 @@ The update period is 250 ms. If the temperature source updates more slowly, the 
 
 ## Build
 
+A push to `main` with a new version in `Directory.Build.props` makes a GitHub release with the two files.
+
 `run.sh` installs the .NET SDK into `.local_assets/dotnet/`. Run it on Linux, WSL or Git Bash.
 
 ```bash
@@ -40,10 +42,14 @@ The update period is 250 ms. If the temperature source updates more slowly, the 
 
 ## Install
 
-1. Copy `RazerChromaHeatPad.exe` and `heatpad.json` into one folder, e.g. `%LOCALAPPDATA%\RazerChromaHeatPad`.
-2. Start `RazerChromaHeatPad.exe`. An icon appears in the notification area.
-3. Point at the icon to see the temperature and the Chroma state. Right-click the icon and select **Exit** to stop.
-4. To start the app at logon, put a shortcut to the exe into the folder `shell:startup`.
+1. Download `RazerChromaHeatPad.exe` and `heatpad.json` from the latest release on the
+   [Releases page](https://github.com/npstash/razer_chroma_heat_pad/releases).
+   Or build them with `./run.sh build`.
+2. Put the two files into one folder, e.g. `%LOCALAPPDATA%\RazerChromaHeatPad`.
+3. Start `RazerChromaHeatPad.exe`. An icon appears in the notification area.
+   Windows can show a SmartScreen warning, because the exe has no signature. Select **More info > Run anyway**.
+4. Point at the icon to see the temperature and the Chroma state. Right-click the icon and select **Exit** to stop.
+5. To start the app at logon, put a shortcut to the exe into the folder `shell:startup`.
 
 Restart the app after a change of `heatpad.json`.
 

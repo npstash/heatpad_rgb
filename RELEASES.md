@@ -10,6 +10,7 @@
 - The option `--identify` shows which Chroma device category reaches the cooling pad.
 - The option `--demo` sweeps the temperature to show the gradient.
 
+- A GitHub release has the exe and heatpad.json for each new version.
 - The app is one exe of approximately 60 KB. It needs only .NET Framework 4.8, a part of Windows.
 
 ### UI changes
