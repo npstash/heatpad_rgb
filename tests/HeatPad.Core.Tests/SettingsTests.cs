@@ -9,7 +9,7 @@ public sealed class SettingsTests
     {
         HeatPadSettings settings = HeatPadSettings.Parse("{}");
 
-        Assert.Equal(70, settings.CoolCelsius);
+        Assert.Equal(60, settings.CoolCelsius);
         Assert.Equal(100, settings.HotCelsius);
         Assert.Equal(250, settings.RefreshMilliseconds);
         Assert.Equal(SourceKind.ThermalZone, settings.Source.Kind);
@@ -22,7 +22,7 @@ public sealed class SettingsTests
         const string json = """
             {
               // A comment is allowed.
-              "coolCelsius": 60,
+              "coolCelsius": 50,
               "hotCelsius": 95,
               "source": { "kind": "libreHardwareMonitor", "libreHardwareMonitorSensorId": "/amdcpu/0/temperature/2" },
               "targets": [ { "device": "mousepadV2", "firstLed": 2, "ledCount": 10 } ],
@@ -31,7 +31,7 @@ public sealed class SettingsTests
 
         HeatPadSettings settings = HeatPadSettings.Parse(json);
 
-        Assert.Equal(60, settings.CoolCelsius);
+        Assert.Equal(50, settings.CoolCelsius);
         Assert.Equal(95, settings.HotCelsius);
         Assert.Equal(SourceKind.LibreHardwareMonitor, settings.Source.Kind);
         Assert.Equal("/amdcpu/0/temperature/2", settings.Source.LibreHardwareMonitorSensorId);

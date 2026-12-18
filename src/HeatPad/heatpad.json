@@ -1,6 +1,6 @@
 {
   // The strip is all green at or below this temperature.
-  "coolCelsius": 70,
+  "coolCelsius": 60,
   // The strip is all red at or above this temperature.
   "hotCelsius": 100,
   // The preferred update period. A slower temperature source makes the period longer.

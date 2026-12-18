@@ -80,7 +80,7 @@ public sealed record SourceSettings
 /// <summary>The settings of the application, from the file heatpad.json.</summary>
 public sealed record HeatPadSettings
 {
-    public double CoolCelsius { get; set; } = 70;
+    public double CoolCelsius { get; set; } = 60;
 
     public double HotCelsius { get; set; } = 100;
 

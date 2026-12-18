@@ -8,10 +8,10 @@ It has no NuGet dependencies at run time.
 
 | Temperature | Strip |
 |---|---|
-| 70 °C or less | All green. |
-| 70 °C to 85 °C | The middle LED goes from green to yellow to orange to red. The edges stay green. |
-| 85 °C | The middle is red. The edges are green. Between them: yellow, amber. |
-| 85 °C to 100 °C | The red area spreads from the middle to the edges. |
+| 60 °C or less | All green. |
+| 60 °C to 80 °C | The middle LED goes from green to yellow to orange to red. The edges stay green. |
+| 80 °C | The middle is red. The edges are green. Between them: yellow, amber. |
+| 80 °C to 100 °C | The red area spreads from the middle to the edges. |
 | 100 °C or more | All red. |
 | Unknown | All blue. |
 
@@ -67,7 +67,7 @@ The Chroma SDK has no device category for a cooling pad. Synapse sends the effec
 
 `keyboard` also changes the laptop keyboard. `mousepad` also changes a Razer mouse mat.
 
-To see the gradient without heat, start `RazerChromaHeatPad.exe --demo`. The temperature then goes from 60 °C to 110 °C and back in 20 seconds.
+To see the gradient without heat, start `RazerChromaHeatPad.exe --demo`. The temperature then goes from 50 °C to 110 °C and back in 20 seconds.
 
 ## Settings
 
@@ -76,7 +76,7 @@ If the file does not exist, the app uses the defaults.
 
 | Setting | Default | Description |
 |---|---|---|
-| `coolCelsius` | 70 | The strip is all green at or below this temperature. |
+| `coolCelsius` | 60 | The strip is all green at or below this temperature. |
 | `hotCelsius` | 100 | The strip is all red at or above this temperature. |
 | `refreshMilliseconds` | 250 | The preferred update period. |
 | `source.kind` | `thermalZone` | The temperature source. See below. |
