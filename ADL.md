@@ -44,3 +44,6 @@
 - 20261219-25 Opus-5.5 0f4095707a0f Ignore a GPU temperature of 0 °C: FrameView gives it when the GPU is in a power-saving state
 - 20261219-26 Nestor b05c5de4194d Use a GPU temperature of 0 °C like each other value: the higher normalized value of CPU and GPU sets the color
 - 20261219-27 Nestor b05c5de4194d Name the app HeatPad RGB and the repository heatpad_rgb, with no Razer word or "RZ" in the names
+- 20261219-28 Nestor 1598247e52b8 Remove the hardware monitor of Razer Synapse as a temperature source
+- 20261219-29 Nestor 1598247e52b8 Check at install time that the CPU temperature source works; stop the installation with the reason if it does not; switch sources only after a failure at runtime
+- 20261219-30 Nestor 1598247e52b8 Show a green four-armed star as the logo, also in the installer icon and the installer dialogs

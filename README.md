@@ -30,15 +30,15 @@ and the GPU temperature on the LED strip of the Razer Laptop Cooling Pad: green 
    Windows can show a SmartScreen warning, because the MSI has no signature. Select **More info > Run anyway**.
 3. On the last page, keep **Start now** and **Start at logon** selected.
 
-The installer checks the requirements below. If one is missing, it stops with a message and installs nothing.
+The installer checks the requirements below, and reads one CPU temperature. If a requirement is missing,
+it stops with the reason and installs nothing.
 To remove the app, use **Settings > Apps > Installed apps**, or **Uninstall** in the tray menu.
 
 ## Requirements
 
 - Windows 10 (version 1903 or later) or Windows 11, x64.
 - A Razer Laptop Cooling Pad, and Razer Synapse 4 with Chroma. In Synapse, enable Chroma Connect for the app.
-- A CPU temperature source: the NVIDIA App (it installs the NVIDIA FrameView SDK), or the hardware monitor of Razer Synapse 4.
-  See [Temperature source](#temperature-source).
+- The NVIDIA App, which installs the NVIDIA FrameView SDK. See [Temperature source](#temperature-source).
 
 ## How the colors work
 
@@ -116,22 +116,25 @@ The temperature then goes from 50 °C to 110 °C and back in 20 seconds.
 
 ## Temperature source
 
-The app reads the CPU package temperature and the GPU temperature. It needs no administrator rights.
-It uses the first source that works:
+The app reads the CPU package temperature and the GPU temperature from the **NVIDIA FrameView SDK**.
+It needs no administrator rights.
 
-1. **NVIDIA FrameView SDK.** The NVIDIA App installs it (`%WINDIR%\System32\FvSDK_x64.dll` and the service
-   *NVIDIA FrameView SDK service*). The service samples approximately each 100 ms; the NVIDIA App overlay shows the same values.
-   The app reads it through `HeatPadFv.dll`, which links the official `FvSDK_x64.lib`
-   (source and build script in [native/HeatPadFv](native/HeatPadFv)). The strip then updates each 250 ms.
-   A GPU in a power-saving state gives 0 °C. Its value is then 0, and the CPU sets the color.
-2. **Hardware monitor of Razer Synapse 4.** The client library `RzSystemCommon_v<version>.dll` is in
-   `%LOCALAPPDATA%\Razer\RazerAppEngine\User Data\Apps\Common\RzDLLService`. Its values change only each 1 to 5 seconds,
-   and can be 10 seconds or more late after a change of the load. The strip then updates each 500 ms.
+- The NVIDIA App installs the SDK (`%WINDIR%\System32\FvSDK_x64.dll` and the service *NVIDIA FrameView SDK service*).
+  The service samples approximately each 100 ms; the NVIDIA App overlay shows the same values.
+- The app reads it through `HeatPadFv.dll`, which links the official `FvSDK_x64.lib`
+  (source and build script in [native/HeatPadFv](native/HeatPadFv)). The strip updates each 250 ms.
+- A GPU in a power-saving state gives 0 °C. Its value is then 0, and the CPU sets the color.
+- The installer reads one CPU temperature before it installs. If the SDK is missing, does not start or gives no
+  CPU temperature, the installer stops and shows the reason.
+- If the SDK stops working after the installation, the strip is blue and the Status window shows the error.
 
-After the start, the first value comes after up to 5 seconds. Until then, the strip is blue.
-The Status window shows the source and both temperatures.
+These sources do not work, and the app does not use them:
 
-The ACPI thermal zones of Windows are not a usable source: on a Razer Blade 18, their values do not change with the CPU load.
+| Source | Reason |
+|---|---|
+| ACPI thermal zones of Windows | On a Razer Blade 18, the values do not change with the CPU load. |
+| Hardware monitor of Razer Synapse 4 | The values change only each 1 to 5 seconds, and are 10 seconds or more late. |
+| Intel Innovation Platform Framework | The service accepts the connection of a normal user, then closes it before it gives data. |
 
 ## Build
 

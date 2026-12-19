@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   The installer of the app, for WiX Toolset 5. It installs for the current user only: no administrator rights.
-  Variables: Version, ExePath, FrameViewHelperPath, IconPath.
+  Variables: Version, ExePath, FrameViewHelperPath, IconPath, DialogBmpPath, BannerBmpPath.
 -->
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
      xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui"
@@ -38,27 +38,32 @@
         <FileSearch Name="RzChromaSDK64.dll" />
       </DirectorySearch>
     </Property>
-    <Property Id="FRAMEVIEWSDK">
-      <DirectorySearch Id="FrameViewSdkFolder" Path="[System64Folder]" Depth="0">
-        <FileSearch Name="FvSDK_x64.dll" />
-      </DirectorySearch>
-    </Property>
-    <Property Id="SYNAPSEMONITOR">
-      <DirectorySearch Id="SynapseMonitorFolder" Path="[LocalAppDataFolder]Razer\RazerAppEngine\User Data\Apps\Common\RzDLLService" Depth="0" />
-    </Property>
+    <!-- CheckCpuSource reads a CPU temperature through the NVIDIA FrameView SDK. It sets HEATPADCPUSOURCE if this works,
+         else HEATPADCHECKMESSAGE with the reason. -->
+    <Property Id="HEATPADCPUSOURCE" Secure="yes" />
+    <Property Id="HEATPADCHECKMESSAGE" Value="HeatPad RGB cannot check the CPU temperature source." Secure="yes" />
+    <Binary Id="HeatPadFvBinary" SourceFile="$(var.FrameViewHelperPath)" />
+    <CustomAction Id="CheckCpuSource" BinaryRef="HeatPadFvBinary" DllEntry="CheckCpuSource" Execute="immediate" Return="ignore" />
+    <InstallUISequence>
+      <Custom Action="CheckCpuSource" Before="LaunchConditions" Condition="NOT Installed AND NOT HEATPADCPUSOURCE" />
+    </InstallUISequence>
+    <InstallExecuteSequence>
+      <Custom Action="CheckCpuSource" Before="LaunchConditions" Condition="NOT Installed AND NOT HEATPADCPUSOURCE" />
+    </InstallExecuteSequence>
     <!-- A raw DWORD value is "#" and the decimal number. Release 528040 and later is .NET Framework 4.8. -->
     <Launch Condition="Installed OR NETFX4RELEASE &gt;= &quot;#528040&quot;"
             Message="HeatPad RGB needs .NET Framework 4.8 or later. Install it with Windows Update, then run this installer again." />
     <Launch Condition="Installed OR CHROMASDK"
             Message="HeatPad RGB needs the Razer Chroma SDK (RzChromaSDK64.dll). Install Razer Synapse with Chroma, then run this installer again." />
-    <Launch Condition="Installed OR FRAMEVIEWSDK OR SYNAPSEMONITOR"
-            Message="HeatPad RGB needs a CPU temperature source: the NVIDIA FrameView SDK (install the NVIDIA App) or the hardware monitor of Razer Synapse 4. Install one of them, then run this installer again." />
+    <Launch Condition="Installed OR HEATPADCPUSOURCE" Message="[HEATPADCHECKMESSAGE]" />
 
     <Icon Id="AppIcon" SourceFile="$(var.IconPath)" />
     <Property Id="ARPPRODUCTICON" Value="AppIcon" />
     <Property Id="ARPURLINFOABOUT" Value="https://github.com/npstash/heatpad_rgb" />
 
     <WixVariable Id="WixUILicenseRtf" Value="License.rtf" />
+    <WixVariable Id="WixUIDialogBmp" Value="$(var.DialogBmpPath)" />
+    <WixVariable Id="WixUIBannerBmp" Value="$(var.BannerBmpPath)" />
     <UIRef Id="HeatPadUI" />
 
     <!-- The last page: start the app now, and start it at logon. Both are on by default. -->

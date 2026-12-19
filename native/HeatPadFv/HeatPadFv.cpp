@@ -1,6 +1,9 @@
 // A small C interface over the NVIDIA FrameView SDK: it reads the CPU package temperature and the GPU temperature.
 // It links FvSDK_x64.lib of the installed NVIDIA FrameView SDK and calls only the documented FvSDK functions.
 #include <windows.h>
+#include <msi.h>
+#include <msiquery.h>
+#include <string>
 #include <vector>
 #include "FvSDK.h"
 
@@ -128,4 +131,76 @@ extern "C" __declspec(dllexport) void __cdecl HeatPadFv_Close(void)
         g_session = nullptr;
     }
     FvSDK_Shutdown();
+}
+
+// Gives the version of the installed FrameView SDK service, e.g. "1.9.12728.0", or an empty text.
+static std::wstring FrameViewVersion()
+{
+    wchar_t path[MAX_PATH];
+    if (ExpandEnvironmentStringsW(L"%ProgramFiles%\\NVIDIA Corporation\\FrameViewSDK\\nvfvsdksvc_x64.exe", path, MAX_PATH) == 0)
+    {
+        return L"";
+    }
+    DWORD ignored = 0;
+    DWORD size = GetFileVersionInfoSizeW(path, &ignored);
+    if (size == 0)
+    {
+        return L"";
+    }
+    std::vector<BYTE> data(size);
+    VS_FIXEDFILEINFO* info = nullptr;
+    UINT length = 0;
+    if (!GetFileVersionInfoW(path, 0, size, data.data()) || !VerQueryValueW(data.data(), L"\\", (void**)&info, &length) || info == nullptr)
+    {
+        return L"";
+    }
+    return std::to_wstring(HIWORD(info->dwFileVersionMS)) + L"." + std::to_wstring(LOWORD(info->dwFileVersionMS)) + L"."
+        + std::to_wstring(HIWORD(info->dwFileVersionLS)) + L"." + std::to_wstring(LOWORD(info->dwFileVersionLS));
+}
+
+// Custom action of the installer: checks that the NVIDIA FrameView SDK gives the CPU temperature.
+// Sets HEATPADCPUSOURCE if it works. Else sets HEATPADCHECKMESSAGE to the reason, for the launch condition.
+extern "C" __declspec(dllexport) UINT __stdcall CheckCpuSource(MSIHANDLE install)
+{
+    std::wstring version = FrameViewVersion();
+    std::wstring sdk = version.empty() ? L"The NVIDIA FrameView SDK" : L"The NVIDIA FrameView SDK " + version;
+    std::wstring message;
+    int status = HeatPadFv_Open();
+    if (status == FV_LIBRARY_NOT_FOUND)
+    {
+        message = L"HeatPad RGB needs the CPU temperature from the NVIDIA FrameView SDK, but the SDK is not installed. "
+                  L"Install the NVIDIA App, then run this installer again.";
+    }
+    else if (status != FV_SUCCESS)
+    {
+        message = sdk + L" does not start (status " + std::to_wstring(status) + L"). "
+                  L"Restart the service \"NVIDIA FrameView SDK service\" or update the NVIDIA App, then run this installer again.";
+    }
+    else
+    {
+        double celsius = 0;
+        bool found = false;
+        // The service gives the first sample after a short time.
+        for (int i = 0; i < 24 && !found; i++)
+        {
+            Sleep(250);
+            HeatPadFv_Sample();
+            found = HeatPadFv_ReadCpuPackageTemperature(&celsius) == FV_SUCCESS && celsius > 0;
+        }
+        if (found)
+        {
+            MsiSetPropertyW(install, L"HEATPADCPUSOURCE", (sdk + L": CPU " + std::to_wstring((int)celsius) + L" \u00B0C").c_str());
+        }
+        else
+        {
+            message = sdk + L" gives no CPU temperature on this computer within 6 seconds. "
+                      L"Update the NVIDIA App, then run this installer again.";
+        }
+    }
+    HeatPadFv_Close();
+    if (!message.empty())
+    {
+        MsiSetPropertyW(install, L"HEATPADCHECKMESSAGE", message.c_str());
+    }
+    return ERROR_SUCCESS;
 }

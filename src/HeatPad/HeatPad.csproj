@@ -13,10 +13,11 @@
     <GenerateSupportedRuntime>false</GenerateSupportedRuntime>
     <!-- assets/make_icon.py draws the icon into .local_assets/icon/ before the build. -->
     <HeatPadIcon>$(MSBuildThisFileDirectory)../../.local_assets/icon/heatpad.ico</HeatPadIcon>
+    <HeatPadIconFolder>$(MSBuildThisFileDirectory)../../.local_assets/icon</HeatPadIconFolder>
     <ApplicationIcon>$(HeatPadIcon)</ApplicationIcon>
   </PropertyGroup>
   <Target Name="MakeIcon" BeforeTargets="PrepareForBuild" Inputs="$(MSBuildThisFileDirectory)../../assets/make_icon.py" Outputs="$(HeatPadIcon)">
-    <Exec Command="python3 &quot;$(MSBuildThisFileDirectory)../../assets/make_icon.py&quot; &quot;$(HeatPadIcon)&quot;" />
+    <Exec Command="python3 &quot;$(MSBuildThisFileDirectory)../../assets/make_icon.py&quot; &quot;$(HeatPadIcon)&quot; &quot;$(HeatPadIconFolder)/preview.png&quot; &quot;$(HeatPadIconFolder)/dialog.bmp&quot; &quot;$(HeatPadIconFolder)/banner.bmp&quot;" />
   </Target>
   <ItemGroup>
     <!-- The core sources compile into the exe: the app is one file. -->

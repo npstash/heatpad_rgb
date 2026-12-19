@@ -95,28 +95,16 @@ internal static class Program
         }
     }
 
-    /// <summary>
-    /// Gives the NVIDIA FrameView SDK as the source: it samples each 100 ms.
-    /// If it is not available, gives the hardware monitor of Razer Synapse: it updates each 1 to 5 seconds.
-    /// </summary>
+    /// <summary>Gives the NVIDIA FrameView SDK as the source: it samples each 100 ms.</summary>
     private static ITemperatureSource CreateSource()
     {
-        string frameViewError;
         try
         {
             return new FrameViewSource();
         }
         catch (InvalidOperationException error)
         {
-            frameViewError = error.Message;
-        }
-        try
-        {
-            return new SynapseSource();
-        }
-        catch (InvalidOperationException error)
-        {
-            return new FailedSource($"{frameViewError} {error.Message}");
+            return new FailedSource(error.Message);
         }
     }
 }
