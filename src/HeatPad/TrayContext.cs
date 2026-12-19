@@ -190,6 +190,9 @@ internal sealed class TrayContext : ApplicationContext
         }
     }
 
+    /// <summary>Stops the app, e.g. when the installer asks for it.</summary>
+    public void RequestExit() => Stop();
+
     private void Stop()
     {
         _stop.Cancel();

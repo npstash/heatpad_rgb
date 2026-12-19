@@ -54,7 +54,7 @@ jobs:
         run: |
           $exe = Get-ChildItem -Path ../build -Recurse -Filter RazerChromaHeatPad.exe | Select-Object -First 1
           $ico = Get-ChildItem -Path ../build -Recurse -Filter heatpad.ico | Select-Object -First 1
-          wix build Package.wxs -arch x64 `
+          wix build Package.wxs HeatPadUI.wxs -arch x64 `
             -ext WixToolset.UI.wixext -ext WixToolset.Util.wixext `
             -d Version=${{ needs.exe.outputs.version }} -d ExePath=$($exe.FullName) -d IconPath=$($ico.FullName) `
             -o ../RazerChromaHeatPad-${{ needs.exe.outputs.version }}.msi
