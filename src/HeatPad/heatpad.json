@@ -1,0 +1,15 @@
+{
+  "coolCelsius": 60,
+  "hotCelsius": 100,
+  "refreshMilliseconds": 250,
+  "source": {
+    "kind": "thermalZone",
+    "thermalZone": null,
+    "libreHardwareMonitorUrl": "http://localhost:8085/data.json",
+    "libreHardwareMonitorSensorId": null,
+    "libreHardwareMonitorPeriodMilliseconds": 1000
+  },
+  "targets": [
+    { "device": "coolingPad" }
+  ]
+}

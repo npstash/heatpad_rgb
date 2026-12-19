@@ -1,0 +1,14 @@
+<Project>
+  <!-- Build output goes into the gitignored .local_assets/ folder of the project. -->
+  <PropertyGroup>
+    <BaseOutputPath>$(MSBuildThisFileDirectory).local_assets/build/bin/$(MSBuildProjectName)/</BaseOutputPath>
+    <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory).local_assets/build/obj/$(MSBuildProjectName)/</BaseIntermediateOutputPath>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <DebugType>embedded</DebugType>
+    <Version>0.1.0</Version>
+  </PropertyGroup>
+</Project>

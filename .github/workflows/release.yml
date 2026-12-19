@@ -1,0 +1,59 @@
+name: Release
+
+# Publishes a GitHub release for each new version in Directory.Build.props.
+# The release has the files RazerChromaHeatPad.exe and heatpad.json, and the notes from RELEASES.md.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - id: version
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="$(sed -n 's|.*<Version>\(.*\)</Version>.*|\1|p' Directory.Build.props)"
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if gh release view "v$version" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "Release v$version exists - nothing to do."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: run.sh test
+        if: steps.version.outputs.exists == 'false'
+        run: bash run.sh test
+
+      - name: run.sh build
+        if: steps.version.outputs.exists == 'false'
+        run: bash run.sh build
+
+      - name: Create the release
+        if: steps.version.outputs.exists == 'false'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          # The notes are the entry of the version in RELEASES.md, without its header.
+          awk -v v="$VERSION" '
+            /^## / { if (found) exit; if (index($0, "## " v " ") == 1) { found = 1; next } }
+            found { print }
+          ' RELEASES.md > "$RUNNER_TEMP/notes.md"
+          gh release create "$TAG" \
+            .local_assets/publish/RazerChromaHeatPad.exe \
+            .local_assets/publish/heatpad.json \
+            --target "$GITHUB_SHA" --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md"
