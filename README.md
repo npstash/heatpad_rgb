@@ -62,7 +62,7 @@ For the CPU, the strip shows these colors. The GPU shows the same colors in its 
 | No temperature | All blue. |
 
 When the temperature rises, the colors change at once. When it falls, the colors follow slowly:
-from all red to all green, the strip needs 5 seconds.
+from all red to all green, the strip needs approximately 7 seconds.
 
 ## Tray icon
 

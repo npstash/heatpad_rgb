@@ -60,7 +60,7 @@ public sealed class HeatPadSettings
     public TemperatureRange Gpu { get; } = new(CoolCelsius: 50, HotCelsius: 75);
 
     /// <summary>The highest fall of the shown load in one second. A rise applies at once.</summary>
-    public double DecayPerSecond { get; } = 0.2;
+    public double DecayPerSecond { get; } = 0.15;
 
     /// <summary>The preferred period of the update loop.</summary>
     public int RefreshMilliseconds { get; } = 250;

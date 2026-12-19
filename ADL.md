@@ -56,3 +56,4 @@
 - 20261219-37 Nestor c2ca69d33846 Keep the MSI unsigned on GitHub; build an unsigned MSIX for a later Microsoft Store upload, and do not release it
 - 20261219-38 Nestor c2ca69d33846 License the source under an own noncommercial license based on PolyForm Noncommercial
 - 20261219-39 Nestor e3f67c535379 Apply a higher normalized load at once; let a lower load fall by 0.2 per second until it reaches the reading or a higher reading comes
+- 20261219-40 Nestor 84d9f0b723f6 Let the shown load fall by 0.15 per second
