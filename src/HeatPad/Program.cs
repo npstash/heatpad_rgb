@@ -4,8 +4,8 @@ namespace HeatPad;
 
 internal static class Program
 {
-    private const string MutexName = @"Local\RazerChromaHeatPad";
-    private const string ExitEventName = @"Local\RazerChromaHeatPad.Exit";
+    private const string MutexName = @"Local\HeatPadRGB";
+    private const string ExitEventName = @"Local\HeatPadRGB.Exit";
     private const string DemoArgument = "--demo";
     private const string IdentifyArgument = "--identify";
 

@@ -69,7 +69,7 @@ internal sealed class TrayContext : ApplicationContext
         _icon = new NotifyIcon
         {
             Icon = _trayIcon,
-            Text = "Razer Chroma Heat Pad",
+            Text = "HeatPad RGB",
             ContextMenuStrip = menu,
             Visible = true,
         };

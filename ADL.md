@@ -42,3 +42,5 @@
 - 20261219-23 Nestor 1ad462a8c214 Read FrameView through a native helper DLL that links the official FvSDK_x64.lib; build the DLL locally and commit it
 - 20261219-24 Nestor 0f4095707a0f Show also the GPU temperature: normalize the CPU temperature in 60 to 100 °C and the GPU temperature in 50 to 75 °C, and use the higher value
 - 20261219-25 Opus-5.5 0f4095707a0f Ignore a GPU temperature of 0 °C: FrameView gives it when the GPU is in a power-saving state
+- 20261219-26 Nestor b05c5de4194d Use a GPU temperature of 0 °C like each other value: the higher normalized value of CPU and GPU sets the color
+- 20261219-27 Nestor b05c5de4194d Name the app HeatPad RGB and the repository heatpad_rgb, with no Razer word or "RZ" in the names

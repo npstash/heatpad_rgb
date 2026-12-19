@@ -41,13 +41,8 @@ internal sealed class FrameViewSource : ITemperatureSource
     public Task<TemperatureReading> ReadAsync(CancellationToken cancellationToken)
     {
         _ = NativeMethods.HeatPadFv_Sample();
-        // A GPU in a power-saving state reports 0: the app then uses only the other temperature.
-        double? cpu = NativeMethods.HeatPadFv_ReadCpuPackageTemperature(out double cpuCelsius) == Success && cpuCelsius > 0
-            ? cpuCelsius
-            : null;
-        double? gpu = NativeMethods.HeatPadFv_ReadGpuTemperature(out double gpuCelsius) == Success && gpuCelsius > 0
-            ? gpuCelsius
-            : null;
+        double? cpu = NativeMethods.HeatPadFv_ReadCpuPackageTemperature(out double cpuCelsius) == Success ? cpuCelsius : null;
+        double? gpu = NativeMethods.HeatPadFv_ReadGpuTemperature(out double gpuCelsius) == Success ? gpuCelsius : null;
         if (cpu is null && gpu is null)
         {
             throw new InvalidOperationException("FrameView gives no temperature yet.");

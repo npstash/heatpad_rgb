@@ -38,9 +38,9 @@
         <Control Id="Description" Type="Text" X="135" Y="70" Width="220" Height="40" Transparent="yes" NoPrefix="yes" Text="!(loc.ExitDialogDescription)" />
         <Control Id="Title" Type="Text" X="135" Y="20" Width="220" Height="60" Transparent="yes" NoPrefix="yes" Text="!(loc.ExitDialogTitle)" />
         <Control Id="LaunchCheckBox" Type="CheckBox" X="135" Y="170" Width="220" Height="17" Property="LAUNCHAPP" CheckBoxValue="1"
-                 Text="Start Razer Chroma Heat Pad now" Hidden="yes" ShowCondition='NOT (REMOVE~="ALL")' />
+                 Text="Start HeatPad RGB now" Hidden="yes" ShowCondition='NOT (REMOVE~="ALL")' />
         <Control Id="AutostartCheckBox" Type="CheckBox" X="135" Y="192" Width="220" Height="17" Property="AUTOSTART" CheckBoxValue="1"
-                 Text="Start Razer Chroma Heat Pad at logon" Hidden="yes" ShowCondition='NOT (REMOVE~="ALL")' />
+                 Text="Start HeatPad RGB at logon" Hidden="yes" ShowCondition='NOT (REMOVE~="ALL")' />
       </Dialog>
 
       <InstallUISequence>

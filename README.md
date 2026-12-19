@@ -1,9 +1,9 @@
-# Razer Chroma Heat Pad
+# HeatPad RGB
 
-**See how hot your laptop runs, at a glance.** A free Windows tray app that shows the CPU temperature
+**A heat RGB effect for Razer Chroma and the Razer Laptop Cooling Pad. See how hot your laptop runs, at a glance.** A free Windows tray app that shows the CPU temperature
 and the GPU temperature on the LED strip of the Razer Laptop Cooling Pad: green when cool, red when hot.
 
-[![Latest release](https://img.shields.io/github/v/release/npstash/razer_chroma_heat_pad?label=download)](https://github.com/npstash/razer_chroma_heat_pad/releases/latest)
+[![Latest release](https://img.shields.io/github/v/release/npstash/heatpad_rgb?label=download)](https://github.com/npstash/heatpad_rgb/releases/latest)
 ![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6)
 ![No admin rights](https://img.shields.io/badge/admin%20rights-not%20needed-44D62C)
 
@@ -25,7 +25,7 @@ and the GPU temperature on the LED strip of the Razer Laptop Cooling Pad: green 
 
 ## Download and install
 
-1. Download `RazerChromaHeatPad-<version>.msi` from the [latest release](https://github.com/npstash/razer_chroma_heat_pad/releases/latest).
+1. Download `HeatPadRGB-<version>.msi` from the [latest release](https://github.com/npstash/heatpad_rgb/releases/latest).
 2. Open the MSI and accept the license agreement. The installer needs no administrator rights.
    Windows can show a SmartScreen warning, because the MSI has no signature. Select **More info > Run anyway**.
 3. On the last page, keep **Start now** and **Start at logon** selected.
@@ -81,7 +81,7 @@ Point at the icon to see the temperature and the Chroma state. Right-click the i
 | Uninstall | Starts the uninstall of the MSI. Available only for an MSI installation. |
 | Exit | Stops the app. Synapse controls the lighting again. |
 
-The Start menu entry **Razer Chroma Heat Pad** starts the app again after **Exit**, or when **Start at logon** is off.
+The Start menu entry **HeatPad RGB** starts the app again after **Exit**, or when **Start at logon** is off.
 
 ## Settings
 
@@ -100,7 +100,7 @@ The Chroma SDK has no device category for a cooling pad. Synapse 4 shows the cat
 Cooling Pad. It spreads LEDs 0 to 14 over the strip, from right to left, and ignores LEDs 15 to 19 of `mousepadV2`.
 Thus the target `CoolingPad` sends 15 LEDs in the category `mousepad`.
 
-For a different device, start `RazerChromaHeatPad.exe --identify`. The app lights one category at a time, for 3 seconds each:
+For a different device, start `HeatPadRGB.exe --identify`. The app lights one category at a time, for 3 seconds each:
 
 | Color | Category |
 |---|---|
@@ -111,7 +111,7 @@ For a different device, start `RazerChromaHeatPad.exe --identify`. The app light
 
 `Keyboard` also changes the laptop keyboard. `Mousepad` also changes a Razer mouse mat.
 
-To see the gradient without heat, start `RazerChromaHeatPad.exe --demo`.
+To see the gradient without heat, start `HeatPadRGB.exe --demo`.
 The temperature then goes from 50 °C to 110 °C and back in 20 seconds.
 
 ## Temperature source
@@ -123,7 +123,7 @@ It uses the first source that works:
    *NVIDIA FrameView SDK service*). The service samples approximately each 100 ms; the NVIDIA App overlay shows the same values.
    The app reads it through `HeatPadFv.dll`, which links the official `FvSDK_x64.lib`
    (source and build script in [native/HeatPadFv](native/HeatPadFv)). The strip then updates each 250 ms.
-   A GPU in a power-saving state gives no temperature; the strip then shows only the CPU.
+   A GPU in a power-saving state gives 0 °C. Its value is then 0, and the CPU sets the color.
 2. **Hardware monitor of Razer Synapse 4.** The client library `RzSystemCommon_v<version>.dll` is in
    `%LOCALAPPDATA%\Razer\RazerAppEngine\User Data\Apps\Common\RzDLLService`. Its values change only each 1 to 5 seconds,
    and can be 10 seconds or more late after a change of the load. The strip then updates each 500 ms.
@@ -141,7 +141,7 @@ A push or a pull request to `main` builds the MSI in GitHub Actions. A push to `
 To build the exe on Linux or WSL:
 
 ```bash
-./run.sh build   # .local_assets/publish/RazerChromaHeatPad.exe
+./run.sh build   # .local_assets/publish/HeatPadRGB.exe
 ./run.sh test    # runs the tests
 ```
 
@@ -154,7 +154,7 @@ see [release.yml](.github/workflows/release.yml).
 - Source code: see [LICENSE](LICENSE).
 - Installer and program: free to use, with no warranty. See [License.rtf](installer/License.rtf).
 
-Razer, Razer Chroma and Razer Synapse are trademarks of Razer Inc. NVIDIA and FrameView are trademarks of NVIDIA Corporation.
+RAZER is the trademark or registered trademark of Razer Inc. NVIDIA and FrameView are trademarks of NVIDIA Corporation.
 This app is not a product of Razer Inc. or NVIDIA Corporation, and they do not support it.
 
 ## Structure

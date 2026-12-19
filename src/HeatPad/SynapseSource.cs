@@ -19,7 +19,7 @@ internal sealed class SynapseSource : ITemperatureSource
 
     private const string ClientPattern = "RzSystemCommon_v*.dll";
     private const string ServerPattern = "RzSystemService_v*.dll";
-    private const string ContainerId = "RazerChromaHeatPad";
+    private const string ContainerId = "HeatPadRGB";
 
     // GetHardwareDataByType: 5 is the CPU and the GPU temperature.
     private const int CpuAndGpuTemperatureType = 5;
@@ -94,8 +94,8 @@ internal sealed class SynapseSource : ITemperatureSource
         {
             throw new InvalidOperationException("Synapse gives no temperature yet.");
         }
-        double? cpu = temperatures.CpuTemperature > 0 ? temperatures.CpuTemperature : null;
-        double? gpu = temperatures.GpuTemperature > 0 ? temperatures.GpuTemperature : null;
+        double? cpu = temperatures.CpuTemperature;
+        double? gpu = temperatures.GpuTemperature;
         if (cpu is null && gpu is null)
         {
             throw new InvalidOperationException("Synapse gives no temperature yet.");
