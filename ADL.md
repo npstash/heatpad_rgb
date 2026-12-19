@@ -39,3 +39,4 @@
 - 20261219-20 Nestor 90006e02733d Stop the running app, repair, and upgrade within the same version with no question to the user
 - 20261219-21 Opus-5.5 90006e02733d Stop the running app through a named event before the installer changes files, and disable the Restart Manager
 - 20261219-22 Nestor 90006e02733d Do not sign the installer or the program
+- 20261219-23 Nestor 1ad462a8c214 Read FrameView through a native helper DLL that links the official FvSDK_x64.lib; build the DLL locally and commit it

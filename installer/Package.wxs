@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   The installer of the app, for WiX Toolset 5. It installs for the current user only: no administrator rights.
-  Variables: Version, ExePath, IconPath.
+  Variables: Version, ExePath, FrameViewHelperPath, IconPath.
 -->
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
      xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui"
@@ -101,6 +101,7 @@
     <Feature Id="Main">
       <Component Id="MainExe" Directory="INSTALLFOLDER" Guid="{CBB34C14-6C01-4A6E-8C4F-B118EBC71144}">
         <File Id="MainExe" Source="$(var.ExePath)" />
+        <File Id="FrameViewHelper" Source="$(var.FrameViewHelperPath)" />
         <RegistryValue Root="HKCU" Key="Software\RazerChromaHeatPad" Name="Installed" Type="integer" Value="1" KeyPath="yes" />
         <RemoveFolder Id="RemoveInstallFolder" On="uninstall" />
         <RemoveFolder Id="RemoveLocalProgramsFolder" Directory="LocalProgramsFolder" On="uninstall" />

@@ -27,5 +27,7 @@
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="$(HeatPadIcon)" LogicalName="HeatPad.ico" />
+    <!-- native/HeatPadFv/build.cmd builds this DLL from the installed NVIDIA FrameView SDK. -->
+    <None Include="../../native/prebuilt/HeatPadFv.dll" Link="HeatPadFv.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
