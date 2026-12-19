@@ -128,14 +128,6 @@ It needs no administrator rights.
   CPU temperature, the installer stops and shows the reason.
 - If the SDK stops working after the installation, the strip is blue and the Status window shows the error.
 
-These sources do not work, and the app does not use them:
-
-| Source | Reason |
-|---|---|
-| ACPI thermal zones of Windows | On a Razer Blade 18, the values do not change with the CPU load. |
-| Hardware monitor of Razer Synapse 4 | The values change only each 1 to 5 seconds, and are 10 seconds or more late. |
-| Intel Innovation Platform Framework | The service accepts the connection of a normal user, then closes it before it gives data. |
-
 ## Build
 
 A push or a pull request to `main` builds the MSI in GitHub Actions. A push to `main` with a new version in
