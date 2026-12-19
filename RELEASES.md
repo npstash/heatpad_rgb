@@ -11,6 +11,9 @@
 - The last page of the installer has two checkboxes: start the app now, and start the app at logon. Both are on.
 - The progress bar of the installer does not wait at the start: the installer makes no system restore point and does not use the Restart Manager.
 
+### Bug fixes
+- The app stops within 1 second when asked. Before, it needed 6 seconds, and an uninstall or a repair waited up to 3 minutes for it.
+
 ## 0.3.0 — 2026-12-19 — 4218ad404abf
 
 ### Functional changes
