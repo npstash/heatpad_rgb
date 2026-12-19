@@ -12,6 +12,7 @@ public sealed class SettingsTests
         Assert.Equal(new TemperatureRange(CoolCelsius: 60, HotCelsius: 100), settings.Cpu);
         Assert.Equal(new TemperatureRange(CoolCelsius: 50, HotCelsius: 75), settings.Gpu);
         Assert.Equal(250, settings.RefreshMilliseconds);
+        Assert.Equal(0.2, settings.DecayPerSecond);
         Assert.Equal([ChromaDevice.CoolingPad], settings.Targets.Select(t => t.Device));
     }
 }

@@ -61,6 +61,9 @@ For the CPU, the strip shows these colors. The GPU shows the same colors in its 
 | 100 °C or more | All red. |
 | No temperature | All blue. |
 
+When the temperature rises, the colors change at once. When it falls, the colors follow slowly:
+from all red to all green, the strip needs 5 seconds.
+
 ## Tray icon
 
 Point at the icon to see the temperatures and the Chroma state. Right-click the icon for the menu:

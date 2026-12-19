@@ -42,6 +42,8 @@ internal sealed class TrayContext : ApplicationContext
     private readonly System.Windows.Forms.Timer _timer = new();
     private bool _busy;
     private bool _disposed;
+    private LoadDecay? _decay;
+    private readonly System.Diagnostics.Stopwatch _sinceLastUpdate = new();
 
     // The state of the last update, for the status window.
     private TemperatureReading? _lastReading;
@@ -335,21 +337,21 @@ internal sealed class TrayContext : ApplicationContext
     private async Task TickAsync(ITemperatureSource source, CancellationToken cancellationToken)
     {
         string temperatureText;
-        TemperatureReading? reading;
+        TemperatureReading? currentReading;
         try
         {
-            reading = await source.ReadAsync(cancellationToken).ConfigureAwait(true);
-            _lastReading = reading;
+            currentReading = await source.ReadAsync(cancellationToken).ConfigureAwait(true);
+            _lastReading = currentReading;
             _lastReadingUtc = DateTime.UtcNow;
             temperatureText = string.Format(
                 CultureInfo.CurrentCulture,
                 "CPU {0} GPU {1}",
-                reading.Value.CpuCelsius is double cpu ? cpu.ToString("F0", CultureInfo.CurrentCulture) + " °C" : "-",
-                reading.Value.GpuCelsius is double gpu ? gpu.ToString("F0", CultureInfo.CurrentCulture) + " °C" : "-");
+                currentReading.Value.CpuCelsius is double cpu ? cpu.ToString("F0", CultureInfo.CurrentCulture) + " °C" : "-",
+                currentReading.Value.GpuCelsius is double gpu ? gpu.ToString("F0", CultureInfo.CurrentCulture) + " °C" : "-");
         }
         catch (Exception error) when (error is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
         {
-            reading = null;
+            currentReading = null;
             _lastReading = null;
             _temperatureError = error.Message;
             temperatureText = "Temp: " + error.Message;
@@ -357,9 +359,12 @@ internal sealed class TrayContext : ApplicationContext
 
         // Two targets can use parts of the same device category: merge their frames into one effect.
         var frames = new Dictionary<ChromaDevice, uint[]>();
-        double? load = reading is { } r
+        double? reading = currentReading is { } r
             ? HeatLoad.Combined(cpuCelsius: r.CpuCelsius, gpuCelsius: r.GpuCelsius, cpu: _settings.Cpu, gpu: _settings.Gpu)
             : null;
+        _decay ??= new LoadDecay(decayPerSecond: _settings.DecayPerSecond);
+        double? load = _decay.Update(reading: reading, elapsed: _sinceLastUpdate.Elapsed);
+        _sinceLastUpdate.Restart();
         foreach (TargetSettings target in _settings.Targets)
         {
             uint[] frame = load is double value
