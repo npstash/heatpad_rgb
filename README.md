@@ -27,8 +27,9 @@ Razer Laptop Cooling Pad: green when cool, red when hot.
 2. Open the MSI and follow the steps. The installer needs no administrator rights.
 3. On the first page, keep **Start HeatPad RGB at logon** selected. On the last page, keep **Start now** selected.
 
-The MSI and the app have no digital signature. When you open the downloaded MSI, Windows SmartScreen shows a warning:
-select **More info > Run anyway**. If you do not want to install an unsigned package, build the app yourself.
+> [!CAUTION]
+> The MSI and the app have no digital signature. When you open the downloaded MSI, Windows SmartScreen shows a warning:
+> select **More info > Run anyway**. If you do not want to install an unsigned package, build the app yourself.
 
 At each start, the app checks the requirements below. It waits up to 60 seconds for them, e.g. after the logon.
 If a requirement is still missing, it shows the reason and closes.
