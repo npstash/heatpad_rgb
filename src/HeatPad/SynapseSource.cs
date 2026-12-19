@@ -6,11 +6,11 @@ using System.Text;
 namespace HeatPad;
 
 /// <summary>
-/// Reads the CPU package temperature from the hardware monitor of Razer Synapse 4.
+/// Reads the CPU and the GPU temperature from the hardware monitor of Razer Synapse 4.
 /// The client library RzSystemCommon gets the values through a named pipe from the Synapse hardware service.
 /// Needs no administrator rights.
 /// </summary>
-internal sealed class SynapseCpuSource : ITemperatureSource
+internal sealed class SynapseSource : ITemperatureSource
 {
     // Synapse 4 downloads the libraries into this folder. The file names contain the version, e.g. "_v1.0.30.0".
     private static readonly string LibraryFolder = Path.Combine(
@@ -21,8 +21,8 @@ internal sealed class SynapseCpuSource : ITemperatureSource
     private const string ServerPattern = "RzSystemService_v*.dll";
     private const string ContainerId = "RazerChromaHeatPad";
 
-    // GetHardwareDataByType: 1 is the CPU temperature.
-    private const int CpuTemperatureType = 1;
+    // GetHardwareDataByType: 5 is the CPU and the GPU temperature.
+    private const int CpuAndGpuTemperatureType = 5;
 
     // The fastest sample interval that the service gives. It ignores a shorter request.
     private const int SampleMilliseconds = 500;
@@ -36,7 +36,7 @@ internal sealed class SynapseCpuSource : ITemperatureSource
     // The library calls this function for each sample. The field keeps the delegate alive.
     private readonly SampleCallback _callback = (_, _) => { };
 
-    public SynapseCpuSource()
+    public SynapseSource()
     {
         string client = NewestFile(ClientPattern);
         string server = NewestFile(ServerPattern);
@@ -74,10 +74,10 @@ internal sealed class SynapseCpuSource : ITemperatureSource
 
     public Task<TemperatureReading> ReadAsync(CancellationToken cancellationToken)
     {
-        IntPtr data = _getHardwareDataByType(CpuTemperatureType);
+        IntPtr data = _getHardwareDataByType(CpuAndGpuTemperatureType);
         if (data == IntPtr.Zero)
         {
-            throw new InvalidOperationException("Synapse gives no CPU data.");
+            throw new InvalidOperationException("Synapse gives no temperature data.");
         }
         string json;
         try
@@ -88,12 +88,19 @@ internal sealed class SynapseCpuSource : ITemperatureSource
         {
             _freeMalloc(data);
         }
-        CpuData cpu = Parse(json);
-        if (cpu.Status != "SUCCESS" || cpu.IsSupported != true || cpu.CpuTemperature is not double celsius)
+        TemperatureData temperatures = Parse(json);
+        // Before the first sample, the service gives 0 for each value and no "isSupported".
+        if (temperatures.Status != "SUCCESS" || temperatures.IsSupported != true)
         {
-            throw new InvalidOperationException("Synapse gives no CPU temperature yet.");
+            throw new InvalidOperationException("Synapse gives no temperature yet.");
         }
-        return Task.FromResult(new TemperatureReading(Celsius: celsius, Sensor: "CPU"));
+        double? cpu = temperatures.CpuTemperature > 0 ? temperatures.CpuTemperature : null;
+        double? gpu = temperatures.GpuTemperature > 0 ? temperatures.GpuTemperature : null;
+        if (cpu is null && gpu is null)
+        {
+            throw new InvalidOperationException("Synapse gives no temperature yet.");
+        }
+        return Task.FromResult(new TemperatureReading(CpuCelsius: cpu, GpuCelsius: gpu));
     }
 
     public void Dispose()
@@ -118,17 +125,17 @@ internal sealed class SynapseCpuSource : ITemperatureSource
         return start >= 0 && Version.TryParse(name.Substring(start + 2), out Version? version) ? version : new Version(0, 0);
     }
 
-    private static CpuData Parse(string json)
+    private static TemperatureData Parse(string json)
     {
         try
         {
             using var stream = new MemoryStream(Encoding.UTF8.GetBytes(json));
-            return new DataContractJsonSerializer(typeof(CpuData)).ReadObject(stream) as CpuData
-                ?? throw new InvalidOperationException("Synapse gives invalid CPU data.");
+            return new DataContractJsonSerializer(typeof(TemperatureData)).ReadObject(stream) as TemperatureData
+                ?? throw new InvalidOperationException("Synapse gives invalid temperature data.");
         }
         catch (SerializationException error)
         {
-            throw new InvalidOperationException("Synapse gives invalid CPU data: " + error.Message, error);
+            throw new InvalidOperationException("Synapse gives invalid temperature data: " + error.Message, error);
         }
     }
 
@@ -168,12 +175,15 @@ internal sealed class SynapseCpuSource : ITemperatureSource
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     private delegate void SampleCallback(IntPtr data, IntPtr size);
 
-    /// <summary>The answer of GetHardwareDataByType for the CPU temperature.</summary>
+    /// <summary>The answer of GetHardwareDataByType for the CPU and the GPU temperature.</summary>
     [DataContract]
-    private sealed class CpuData
+    private sealed class TemperatureData
     {
         [DataMember(Name = "CPUTemperature")]
         public double? CpuTemperature { get; set; }
+
+        [DataMember(Name = "GPUTemperature")]
+        public double? GpuTemperature { get; set; }
 
         [DataMember(Name = "isSupported")]
         public bool? IsSupported { get; set; }

@@ -1,7 +1,7 @@
 # Razer Chroma Heat Pad
 
 **See how hot your laptop runs, at a glance.** A free Windows tray app that shows the CPU temperature
-on the LED strip of the Razer Laptop Cooling Pad: green when cool, red when hot.
+and the GPU temperature on the LED strip of the Razer Laptop Cooling Pad: green when cool, red when hot.
 
 [![Latest release](https://img.shields.io/github/v/release/npstash/razer_chroma_heat_pad?label=download)](https://github.com/npstash/razer_chroma_heat_pad/releases/latest)
 ![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6)
@@ -12,9 +12,9 @@ on the LED strip of the Razer Laptop Cooling Pad: green when cool, red when hot.
 
 ## Features
 
-- **Live CPU temperature on the pad.** The strip updates 4 times a second.
-- **Easy to read.** At 60 °C or less the strip is green. From the middle, it turns yellow, orange and red.
-  At 100 °C the strip is all red.
+- **Live CPU and GPU temperature on the pad.** The strip updates 4 times a second.
+- **Easy to read.** When both are cool, the strip is green. From the middle, it turns yellow, orange and red.
+  At the hot limit, the strip is all red. The hotter of CPU and GPU, relative to its own range, sets the color.
 - **Small and light.** One 60 KB program. It uses the .NET Framework of Windows and needs no administrator rights.
 - **Tray icon.** Turn the strip on or off, start the app at logon, and see the status of all dependencies.
 - **Works with Razer Synapse.** When the app is off or closed, Synapse controls the lighting again.
@@ -41,6 +41,16 @@ To remove the app, use **Settings > Apps > Installed apps**, or **Uninstall** in
   See [Temperature source](#temperature-source).
 
 ## How the colors work
+
+Each temperature gets a value `t` from 0 to 1 in its own range. The strip shows the higher value:
+
+| Sensor | `t` = 0 (green) at | `t` = 1 (red) at |
+|---|---|---|
+| CPU package | 60 °C or less | 100 °C or more |
+| GPU | 50 °C or less | 75 °C or more |
+
+For example, CPU 70 °C (`t` = 0.25) and GPU 62.5 °C (`t` = 0.5) show `t` = 0.5. If only one temperature is available,
+the strip shows that one. The table below uses the CPU range.
 
 | Temperature | Strip |
 |---|---|
@@ -79,8 +89,8 @@ The settings are in the code: [HeatPadSettings.cs](src/HeatPad.Core/HeatPadSetti
 
 | Setting | Value |
 |---|---|
-| `CoolCelsius` | 60: the strip is all green at or below this temperature. |
-| `HotCelsius` | 100: the strip is all red at or above this temperature. |
+| `Cpu` | 60 to 100 °C: the range of the CPU package temperature. |
+| `Gpu` | 50 to 75 °C: the range of the GPU temperature. |
 | `RefreshMilliseconds` | 250: the preferred update period. A slower temperature source makes the period longer. |
 | `Targets` | `CoolingPad`: the Chroma device category that shows the strip. |
 
@@ -106,17 +116,20 @@ The temperature then goes from 50 °C to 110 °C and back in 20 seconds.
 
 ## Temperature source
 
-The app reads the CPU package temperature. It needs no administrator rights. It uses the first source that works:
+The app reads the CPU package temperature and the GPU temperature. It needs no administrator rights.
+It uses the first source that works:
 
 1. **NVIDIA FrameView SDK.** The NVIDIA App installs it (`%WINDIR%\System32\FvSDK_x64.dll` and the service
-   *NVIDIA FrameView SDK service*). The service samples the temperature approximately each 100 ms.
-   The NVIDIA App overlay shows the same value. The strip then updates each 250 ms.
+   *NVIDIA FrameView SDK service*). The service samples approximately each 100 ms; the NVIDIA App overlay shows the same values.
+   The app reads it through `HeatPadFv.dll`, which links the official `FvSDK_x64.lib`
+   (source and build script in [native/HeatPadFv](native/HeatPadFv)). The strip then updates each 250 ms.
+   A GPU in a power-saving state gives no temperature; the strip then shows only the CPU.
 2. **Hardware monitor of Razer Synapse 4.** The client library `RzSystemCommon_v<version>.dll` is in
-   `%LOCALAPPDATA%\Razer\RazerAppEngine\User Data\Apps\Common\RzDLLService`. Its value changes only each 1 to 5 seconds,
-   and can be 10 seconds or more late after a change of the CPU load. The strip then updates each 500 ms.
+   `%LOCALAPPDATA%\Razer\RazerAppEngine\User Data\Apps\Common\RzDLLService`. Its values change only each 1 to 5 seconds,
+   and can be 10 seconds or more late after a change of the load. The strip then updates each 500 ms.
 
 After the start, the first value comes after up to 5 seconds. Until then, the strip is blue.
-The Status window shows the source in use.
+The Status window shows the source and both temperatures.
 
 The ACPI thermal zones of Windows are not a usable source: on a Razer Blade 18, their values do not change with the CPU load.
 
@@ -149,7 +162,9 @@ This app is not a product of Razer Inc. or NVIDIA Corporation, and they do not s
 | Folder | Content |
 |---|---|
 | `src/HeatPad.Core/` | Gradient, settings. netstandard2.0, for the tests on Linux. The exe compiles these sources in. |
-| `src/HeatPad/` | Windows app: Chroma SDK, temperature source, tray icon. |
+| `src/HeatPad/` | Windows app: Chroma SDK, temperature sources, tray icon. |
+| `native/HeatPadFv/` | Source and build script of `HeatPadFv.dll`, the helper for the NVIDIA FrameView SDK. |
+| `native/prebuilt/` | The built `HeatPadFv.dll`. CI cannot build it: the build needs the installed NVIDIA FrameView SDK. |
 | `tests/HeatPad.Core.Tests/` | Tests of `HeatPad.Core`. |
 | `assets/` | The script that draws the icon. |
 | `installer/` | The WiX source of the MSI and its license agreement. |

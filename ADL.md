@@ -40,3 +40,5 @@
 - 20261219-21 Opus-5.5 90006e02733d Stop the running app through a named event before the installer changes files, and disable the Restart Manager
 - 20261219-22 Nestor 90006e02733d Do not sign the installer or the program
 - 20261219-23 Nestor 1ad462a8c214 Read FrameView through a native helper DLL that links the official FvSDK_x64.lib; build the DLL locally and commit it
+- 20261219-24 Nestor 0f4095707a0f Show also the GPU temperature: normalize the CPU temperature in 60 to 100 °C and the GPU temperature in 50 to 75 °C, and use the higher value
+- 20261219-25 Opus-5.5 0f4095707a0f Ignore a GPU temperature of 0 °C: FrameView gives it when the GPU is in a power-saving state

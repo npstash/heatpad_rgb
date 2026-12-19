@@ -3,6 +3,8 @@
 ## 0.4.0 — 2026-12-19 — f113dee7c499
 
 ### Functional changes
+- The strip also shows the GPU temperature, in the range 50 to 75 °C. The CPU range is 60 to 100 °C. The hotter of the two, relative to its range, sets the color.
+- The app reads FrameView through a helper DLL that links the official NVIDIA library.
 - A second run of the installer repairs the installation, and a new build of the same version replaces the installed one. Neither asks a question.
 - The installer stops the running app before it changes the files. It does not ask to close the app.
 - A silent install (msiexec /qn) turns on Start at logon. The property AUTOSTART=0 turns it off.

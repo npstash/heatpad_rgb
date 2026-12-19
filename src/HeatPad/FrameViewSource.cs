@@ -3,19 +3,18 @@ using System.Runtime.InteropServices;
 namespace HeatPad;
 
 /// <summary>
-/// Reads the CPU package temperature from the NVIDIA FrameView SDK, through HeatPadFv.dll.
+/// Reads the CPU package temperature and the GPU temperature from the NVIDIA FrameView SDK, through HeatPadFv.dll.
 /// HeatPadFv.dll links the official FvSDK_x64.lib; the NVIDIA App installs the SDK and its service.
 /// The service samples the temperature approximately each 100 ms. Needs no administrator rights.
 /// </summary>
-internal sealed class FrameViewCpuSource : ITemperatureSource
+internal sealed class FrameViewSource : ITemperatureSource
 {
     private const string HelperLibrary = "HeatPadFv.dll";
 
     // FvStatus values.
     private const int Success = 0x00;
-    private const int NoData = 0x03;
 
-    public FrameViewCpuSource()
+    public FrameViewSource()
     {
         int status;
         try
@@ -41,16 +40,19 @@ internal sealed class FrameViewCpuSource : ITemperatureSource
 
     public Task<TemperatureReading> ReadAsync(CancellationToken cancellationToken)
     {
-        int status = NativeMethods.HeatPadFv_ReadCpuPackageTemperature(out double celsius);
-        if (status == NoData)
+        _ = NativeMethods.HeatPadFv_Sample();
+        // A GPU in a power-saving state reports 0: the app then uses only the other temperature.
+        double? cpu = NativeMethods.HeatPadFv_ReadCpuPackageTemperature(out double cpuCelsius) == Success && cpuCelsius > 0
+            ? cpuCelsius
+            : null;
+        double? gpu = NativeMethods.HeatPadFv_ReadGpuTemperature(out double gpuCelsius) == Success && gpuCelsius > 0
+            ? gpuCelsius
+            : null;
+        if (cpu is null && gpu is null)
         {
-            throw new InvalidOperationException("FrameView gives no CPU temperature yet.");
+            throw new InvalidOperationException("FrameView gives no temperature yet.");
         }
-        if (status != Success)
-        {
-            throw new InvalidOperationException($"FrameView cannot read the CPU temperature: status 0x{status:X}.");
-        }
-        return Task.FromResult(new TemperatureReading(Celsius: celsius, Sensor: "CPU"));
+        return Task.FromResult(new TemperatureReading(CpuCelsius: cpu, GpuCelsius: gpu));
     }
 
     public void Dispose() => NativeMethods.HeatPadFv_Close();
@@ -61,7 +63,13 @@ internal sealed class FrameViewCpuSource : ITemperatureSource
         public static extern int HeatPadFv_Open();
 
         [DllImport(HelperLibrary, CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        public static extern int HeatPadFv_Sample();
+
+        [DllImport(HelperLibrary, CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern int HeatPadFv_ReadCpuPackageTemperature(out double celsius);
+
+        [DllImport(HelperLibrary, CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        public static extern int HeatPadFv_ReadGpuTemperature(out double celsius);
 
         [DllImport(HelperLibrary, CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
         public static extern void HeatPadFv_Close();

@@ -1,4 +1,4 @@
-// A small C interface over the NVIDIA FrameView SDK: it reads the CPU package temperature.
+// A small C interface over the NVIDIA FrameView SDK: it reads the CPU package temperature and the GPU temperature.
 // It links FvSDK_x64.lib of the installed NVIDIA FrameView SDK and calls only the documented FvSDK functions.
 #include <windows.h>
 #include <vector>
@@ -18,8 +18,8 @@ extern "C" __declspec(dllexport) int __cdecl HeatPadFv_Open(void)
     {
         return status;
     }
-    FvMetricType metric = eCPUPkgTemp;
-    status = FvSDK_EnableMetrics(g_session, &metric, 1);
+    FvMetricType metrics[] = { eCPUPkgTemp, eGPUTemp };
+    status = FvSDK_EnableMetrics(g_session, metrics, 2);
     if (status != FV_SUCCESS)
     {
         return status;
@@ -29,35 +29,93 @@ extern "C" __declspec(dllexport) int __cdecl HeatPadFv_Open(void)
     return status == FV_SDK_SESSION_IN_PROGRESS ? FV_SUCCESS : status;
 }
 
-extern "C" __declspec(dllexport) int __cdecl HeatPadFv_ReadCpuPackageTemperature(double* celsius)
+// Copies the samples of one metric since the last call. Gives FV_NO_DATA if there is no sample.
+template <typename T>
+static int ReadSamples(FvMetricType type, std::vector<T>& data)
 {
-    if (g_session == nullptr || celsius == nullptr)
-    {
-        return FV_INVALID_SESSION;
-    }
-    FvSDK_SampleData(g_session, FVSDK_SAMPLEDATA_DONOTWAIT);
     Samples samples;
-    samples.type = eCPUPkgTemp;
+    samples.type = type;
     samples.mData = nullptr;
-    // The first call gives the number of samples since the last call.
+    // The first call gives the number of samples.
     FvSDK_ReadData(g_session, &samples, 1);
     if (samples.mNumSamples == 0)
     {
         return FV_NO_DATA;
     }
-    std::vector<CPUPkgTemp> data(samples.mNumSamples);
+    data.assign(samples.mNumSamples, T());
     samples.mData = data.data();
     FvStatus status = FvSDK_ReadData(g_session, &samples, 1);
     if (status != FV_SUCCESS)
     {
         return status;
     }
-    size_t count = samples.mNumSamples < data.size() ? samples.mNumSamples : data.size();
-    if (count == 0)
+    if (samples.mNumSamples < data.size())
     {
-        return FV_NO_DATA;
+        data.resize(samples.mNumSamples);
     }
-    *celsius = data[count - 1].mCPUPkgTemp;
+    return data.empty() ? FV_NO_DATA : FV_SUCCESS;
+}
+
+// Takes a new snapshot of the data. Call it once before the Read functions of one update.
+extern "C" __declspec(dllexport) int __cdecl HeatPadFv_Sample(void)
+{
+    if (g_session == nullptr)
+    {
+        return FV_INVALID_SESSION;
+    }
+    return FvSDK_SampleData(g_session, FVSDK_SAMPLEDATA_DONOTWAIT);
+}
+
+extern "C" __declspec(dllexport) int __cdecl HeatPadFv_ReadCpuPackageTemperature(double* celsius)
+{
+    if (g_session == nullptr || celsius == nullptr)
+    {
+        return FV_INVALID_SESSION;
+    }
+    std::vector<CPUPkgTemp> data;
+    int status = ReadSamples(eCPUPkgTemp, data);
+    if (status == FV_SUCCESS)
+    {
+        *celsius = data.back().mCPUPkgTemp;
+    }
+    return status;
+}
+
+// Gives the temperature of the hottest GPU: the last sample of each GPU index.
+extern "C" __declspec(dllexport) int __cdecl HeatPadFv_ReadGpuTemperature(double* celsius)
+{
+    if (g_session == nullptr || celsius == nullptr)
+    {
+        return FV_INVALID_SESSION;
+    }
+    std::vector<GPUTemp> data;
+    int status = ReadSamples(eGPUTemp, data);
+    if (status != FV_SUCCESS)
+    {
+        return status;
+    }
+    std::vector<size_t> seen;
+    bool found = false;
+    double hottest = 0;
+    for (auto it = data.rbegin(); it != data.rend(); ++it)
+    {
+        bool known = false;
+        for (size_t index : seen)
+        {
+            known = known || index == it->mGPUIndex;
+        }
+        if (known)
+        {
+            continue;
+        }
+        seen.push_back(it->mGPUIndex);
+        if (!found || it->mGPUTemp > hottest)
+        {
+            hottest = it->mGPUTemp;
+            found = true;
+        }
+    }
+    *celsius = hottest;
     return FV_SUCCESS;
 }
 

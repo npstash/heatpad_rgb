@@ -49,7 +49,7 @@ internal static class Program
         var settings = new HeatPadSettings();
         ITemperatureSource? source = args.Contains(IdentifyArgument) ? null
             : args.Contains(DemoArgument)
-                ? new DemoSource(lowCelsius: settings.CoolCelsius - 10, highCelsius: settings.HotCelsius + 10)
+                ? new DemoSource(lowCelsius: settings.Cpu.CoolCelsius - 10, highCelsius: settings.Cpu.HotCelsius + 10)
                 : CreateSource();
 
         // The update loop continues on the UI thread.
@@ -104,7 +104,7 @@ internal static class Program
         string frameViewError;
         try
         {
-            return new FrameViewCpuSource();
+            return new FrameViewSource();
         }
         catch (InvalidOperationException error)
         {
@@ -112,7 +112,7 @@ internal static class Program
         }
         try
         {
-            return new SynapseCpuSource();
+            return new SynapseSource();
         }
         catch (InvalidOperationException error)
         {
