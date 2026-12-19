@@ -48,3 +48,4 @@
 - 20261219-29 Nestor 1598247e52b8 Check at install time that the CPU temperature source works; stop the installation with the reason if it does not; switch sources only after a failure at runtime
 - 20261219-30 Nestor 1598247e52b8 Show a green four-armed star as the logo, also in the installer icon and the installer dialogs
 - 20261219-31 Nestor c0d00c54c4b9 Check at install time that the Razer Chroma SDK accepts a connection; run the checks in the helper DLL of the app, not in another binary
+- 20261219-32 Nestor 74bbee4cdfbc Remove the old name RazerChromaHeatPad completely: no cleanup of its Run value and no close of its exe

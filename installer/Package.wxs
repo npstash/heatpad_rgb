@@ -83,8 +83,6 @@
     </Property>
     <CustomAction Id="StopRunningApp" Property="EXISTINGAPP" ExeCommand="--exit" Execute="immediate" Impersonate="yes" Return="ignore" />
     <util:CloseApplication Id="CloseApp" Target="HeatPadRGB.exe" CloseMessage="yes" TerminateProcess="1" Timeout="1000" RebootPrompt="no" />
-    <!-- The exe of the versions before 0.4.0, when the app was named "Razer Chroma Heat Pad". -->
-    <util:CloseApplication Id="CloseLegacyApp" Target="RazerChromaHeatPad.exe" CloseMessage="yes" TerminateProcess="1" Timeout="1000" RebootPrompt="no" />
     <InstallUISequence>
       <Custom Action="StopRunningApp" Before="ExecuteAction" Condition="EXISTINGAPP" />
     </InstallUISequence>
