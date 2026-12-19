@@ -34,3 +34,4 @@
 - 20261219-15 Nestor 44285491df40 Show the About text, the app icon and the link to the repository in the status window, not in the tray menu
 - 20261219-16 Opus-5.5 44285491df40 Start the app with On; the app does not keep the On state across restarts
 - 20261219-17 Opus-5.5 4218ad404abf Read the CPU package temperature from the NVIDIA FrameView SDK first, and from the Synapse hardware monitor if FrameView is not available
+- 20261219-18 Nestor 7d28cbab8ecf Make the installer stop when a runtime dependency is missing: .NET Framework 4.8, the Razer Chroma SDK, or both CPU temperature sources

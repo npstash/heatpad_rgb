@@ -28,6 +28,9 @@ The update period is 250 ms. If the temperature source updates more slowly, the 
 - Windows 10 (version 1903 and later) or Windows 11, x64.
 - Razer Synapse with the Chroma SDK. In Synapse, enable Chroma Connect for the app.
 - .NET Framework 4.8. Windows contains it.
+- A CPU temperature source: the NVIDIA FrameView SDK (the NVIDIA App installs it) or the hardware monitor of Razer Synapse 4.
+
+The installer checks these runtime dependencies. If one is missing, it stops with a message and installs nothing.
 
 ## Install
 

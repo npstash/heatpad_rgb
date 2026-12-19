@@ -5,6 +5,7 @@
 ### Functional changes
 - The app reads the CPU package temperature from the NVIDIA FrameView SDK, which samples each 100 ms. The strip updates each 250 ms again.
 - If the FrameView SDK is not available, the app uses the hardware monitor of Razer Synapse as before.
+- The installer stops with a message if .NET Framework 4.8, the Razer Chroma SDK or a CPU temperature source is missing.
 
 ### UI changes
 - The Status window shows the temperature source in use.
