@@ -33,6 +33,7 @@ internal sealed class TrayContext : ApplicationContext
     private readonly CancellationTokenSource _stop = new();
     private readonly System.Windows.Forms.Timer _timer = new();
     private bool _busy;
+    private bool _disposed;
 
     // The state of the last update, for the status window.
     private TemperatureReading? _lastReading;
@@ -79,6 +80,13 @@ internal sealed class TrayContext : ApplicationContext
 
     protected override void Dispose(bool disposing)
     {
+        // ExitThread disposes the context, and the caller disposes it again. After the end of the message loop,
+        // the removal of the ThreadException handler blocks for seconds: thus clean up only once.
+        if (_disposed)
+        {
+            return;
+        }
+        _disposed = true;
         if (disposing)
         {
             Application.ThreadException -= OnThreadException;
