@@ -87,13 +87,17 @@ The temperature then goes from 50 °C to 110 °C and back in 20 seconds.
 
 ## Temperature source
 
-The app reads the CPU package temperature from the hardware monitor of Razer Synapse 4. It needs no administrator rights.
+The app reads the CPU package temperature. It needs no administrator rights. It uses the first source that works:
 
-- Synapse 4 downloads the client library `RzSystemCommon_v<version>.dll` into
-  `%LOCALAPPDATA%\Razer\RazerAppEngine\User Data\Apps\Common\RzDLLService`. The app loads the newest version.
-- The library gets the values through a named pipe from the hardware service of Synapse.
-- The service gives a new value each 500 ms, in whole degrees. Thus the strip updates each 500 ms.
-- After the start, the first value comes after approximately 5 seconds. Until then, the strip is blue.
+1. **NVIDIA FrameView SDK.** The NVIDIA App installs it (`%WINDIR%\System32\FvSDK_x64.dll` and the service
+   *NVIDIA FrameView SDK service*). The service samples the temperature approximately each 100 ms.
+   The NVIDIA App overlay shows the same value. The strip then updates each 250 ms.
+2. **Hardware monitor of Razer Synapse 4.** The client library `RzSystemCommon_v<version>.dll` is in
+   `%LOCALAPPDATA%\Razer\RazerAppEngine\User Data\Apps\Common\RzDLLService`. Its value changes only each 1 to 5 seconds,
+   and can be 10 seconds or more late after a change of the CPU load. The strip then updates each 500 ms.
+
+After the start, the first value comes after up to 5 seconds. Until then, the strip is blue.
+The Status window shows the source in use.
 
 The ACPI thermal zones of Windows are not a usable source: on a Razer Blade 18, their values do not change with the CPU load.
 

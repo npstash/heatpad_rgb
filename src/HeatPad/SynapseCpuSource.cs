@@ -68,6 +68,8 @@ internal sealed class SynapseCpuSource : ITemperatureSource
     /// <summary>The file name of the Synapse client library, for the status.</summary>
     public string ClientLibrary { get; }
 
+    public string Description => $"Razer Synapse, {ClientLibrary}";
+
     public TimeSpan UpdatePeriod => TimeSpan.FromMilliseconds(SampleMilliseconds);
 
     public Task<TemperatureReading> ReadAsync(CancellationToken cancellationToken)
