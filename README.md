@@ -7,8 +7,9 @@ and the GPU temperature on the LED strip of the Razer Laptop Cooling Pad: green 
 ![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6)
 ![No admin rights](https://img.shields.io/badge/admin%20rights-not%20needed-44D62C)
 
-<!-- Demo video or GIF: put the file into docs/media/ and enable the next line. -->
-<!-- ![The strip changes from green to red under CPU load](docs/media/demo.gif) -->
+![The strip changes from green to red under CPU load](docs/media/demo.gif)
+
+[Full-quality video (MP4)](docs/media/demo.mp4)
 
 ## Features
 
@@ -18,6 +19,8 @@ and the GPU temperature on the LED strip of the Razer Laptop Cooling Pad: green 
 - **Small and light.** One 60 KB program. It uses the .NET Framework of Windows and needs no administrator rights.
 - **Tray icon.** Turn the strip on or off, start the app at logon, and see the status of all dependencies.
 - **Works with Razer Synapse.** When the app is off or closed, Synapse controls the lighting again.
+
+![HeatPad RGB on the Razer Laptop Cooling Pad](docs/media/photo.jpg)
 
 <!-- Screenshots: put the files into docs/media/ and enable the next lines. -->
 <!-- ![The tray menu](docs/media/tray-menu.png) -->
