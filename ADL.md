@@ -30,3 +30,6 @@
 - 20261219-11 Opus-5.5 1ef22a9857db Update the strip each 500 ms, the sample period of the Synapse hardware monitor
 - 20261219-12 Nestor 1ef22a9857db Give the tray menu the items Status, Start at logon, Uninstall, GitHub page and Exit, and the installer a Start menu entry
 - 20261219-13 Nestor 1ef22a9857db Show a status window that tells if the app and each runtime dependency work
+- 20261219-14 Nestor 44285491df40 Give the tray menu an On toggle; Off gives the lighting of the pad back to Synapse
+- 20261219-15 Nestor 44285491df40 Show the About text, the app icon and the link to the repository in the status window, not in the tray menu
+- 20261219-16 Opus-5.5 44285491df40 Start the app with On; the app does not keep the On state across restarts

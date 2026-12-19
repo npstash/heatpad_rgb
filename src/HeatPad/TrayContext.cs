@@ -40,6 +40,8 @@ internal sealed class TrayContext : ApplicationContext
     private string _temperatureError = "No reading yet.";
     private string _deviceResults = "No update yet.";
     private bool _devicesOk;
+    private bool _enabled = true;
+    private StatusWindow? _statusWindow;
 
     /// <param name="settings">The settings.</param>
     /// <param name="source">The temperature source. Null starts the identify mode.</param>
@@ -51,16 +53,18 @@ internal sealed class TrayContext : ApplicationContext
         autostart.CheckedChanged += (_, _) => SetAutostart(autostart.Checked);
         var uninstall = new ToolStripMenuItem("Uninstall");
         uninstall.Click += (_, _) => Uninstall();
+        var enabled = new ToolStripMenuItem("On") { CheckOnClick = true, Checked = true };
+        enabled.CheckedChanged += (_, _) => SetEnabled(enabled.Checked);
         var menu = new ContextMenuStrip();
         menu.Opening += (_, _) => uninstall.Enabled = Installation.ProductCode() is not null;
+        menu.Items.Add(enabled);
         menu.Items.Add("Status", image: null, onClick: (_, _) => ShowStatus());
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add(autostart);
         menu.Items.Add(uninstall);
-        menu.Items.Add("GitHub page", image: null, onClick: (_, _) => OpenProjectPage());
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add("Exit", image: null, onClick: (_, _) => Stop());
-        _trayIcon = LoadIcon();
+        _trayIcon = LoadIcon(SystemInformation.SmallIconSize);
         _icon = new NotifyIcon
         {
             Icon = _trayIcon,
@@ -91,16 +95,11 @@ internal sealed class TrayContext : ApplicationContext
         base.Dispose(disposing);
     }
 
-    private static Icon LoadIcon()
+    private static Icon LoadIcon(Size size)
     {
         using Stream stream = typeof(TrayContext).Assembly.GetManifestResourceStream(IconResource)
             ?? throw new InvalidOperationException("The exe has no icon resource.");
-        return new Icon(stream, SystemInformation.SmallIconSize);
-    }
-
-    private static void OpenProjectPage()
-    {
-        using Process? browser = Process.Start(new ProcessStartInfo(Product.ProjectUrl) { UseShellExecute = true });
+        return new Icon(stream, size);
     }
 
     private static void SetAutostart(bool enabled)
@@ -133,19 +132,37 @@ internal sealed class TrayContext : ApplicationContext
         return (release >= 528040, $".NET Framework {name} (release {release})");
     }
 
+    /// <summary>Off gives the lighting of the pad back to Synapse. On takes it again.</summary>
+    private void SetEnabled(bool enabled)
+    {
+        _enabled = enabled;
+        if (!enabled)
+        {
+            _chroma.Release();
+            SetText("Off: Synapse controls the pad");
+        }
+    }
+
     private void ShowStatus()
     {
-        var lines = new List<(bool Ok, string Text)>();
-        lines.Add((_chroma.Status == "Chroma: ok" && _devicesOk, $"{_chroma.Status}. {_deviceResults}"));
+        if (_statusWindow is not null)
+        {
+            _statusWindow.Activate();
+            return;
+        }
+        var lines = new List<StatusLine>();
+        lines.Add(_enabled
+            ? new StatusLine(Ok: _chroma.Status == "Chroma: ok" && _devicesOk, Text: $"{_chroma.Status}. {_deviceResults}")
+            : new StatusLine(Ok: true, Text: "Off: Synapse controls the pad."));
         string library = _source is SynapseCpuSource synapse ? synapse.ClientLibrary : "not loaded";
         if (_source is null)
         {
-            lines.Add((true, "CPU temperature: not used in the identify mode."));
+            lines.Add(new StatusLine(Ok: true, Text: "CPU temperature: not used in the identify mode."));
         }
         else if (_lastReading is { } reading)
         {
             double age = (DateTime.UtcNow - _lastReadingUtc).TotalSeconds;
-            lines.Add((age < 5, string.Format(
+            lines.Add(new StatusLine(Ok: age < 5, Text: string.Format(
                 CultureInfo.CurrentCulture,
                 "CPU temperature from Synapse: {0:F0} °C, {1:F1} s ago ({2}).",
                 reading.Celsius,
@@ -154,21 +171,24 @@ internal sealed class TrayContext : ApplicationContext
         }
         else
         {
-            lines.Add((false, $"CPU temperature from Synapse: {_temperatureError} ({library})."));
+            lines.Add(new StatusLine(Ok: false, Text: $"CPU temperature from Synapse: {_temperatureError} ({library})."));
         }
-        lines.Add(DotNetFramework());
-        lines.Add((true, "Start at logon: " + (Autostart.IsEnabled ? "on." : "off.")));
-        lines.Add((true, "Installed with the MSI: " + (Installation.ProductCode() is null ? "no." : "yes.")));
+        (bool dotNetOk, string dotNet) = DotNetFramework();
+        lines.Add(new StatusLine(Ok: dotNetOk, Text: dotNet));
+        lines.Add(new StatusLine(Ok: true, Text: "Start at logon: " + (Autostart.IsEnabled ? "on." : "off.")));
+        lines.Add(new StatusLine(Ok: true, Text: "Installed with the MSI: " + (Installation.ProductCode() is null ? "no." : "yes.")));
 
-        bool allOk = lines.All(line => line.Ok);
-        string text = $"Razer Chroma Heat Pad {Application.ProductVersion}\n\n"
-            + string.Join("\n", lines.Select(line => (line.Ok ? "OK      " : "ERROR  ") + line.Text))
-            + "\n\n" + (allOk ? "The app and all its runtime dependencies work." : "A runtime dependency does not work.");
-        MessageBox.Show(
-            text,
-            "Razer Chroma Heat Pad - Status",
-            MessageBoxButtons.OK,
-            allOk ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+        using Icon appIcon = LoadIcon(new Size(64, 64));
+        _statusWindow = new StatusWindow(lines: lines, appIcon: appIcon);
+        try
+        {
+            _ = _statusWindow.ShowDialog();
+        }
+        finally
+        {
+            _statusWindow.Dispose();
+            _statusWindow = null;
+        }
     }
 
     private void Stop()
@@ -191,8 +211,8 @@ internal sealed class TrayContext : ApplicationContext
 
     private async Task OnTickAsync()
     {
-        // A slow read must not start a second update.
-        if (_busy || _stop.IsCancellationRequested)
+        // A slow read must not start a second update. Off: Synapse controls the pad.
+        if (_busy || !_enabled || _stop.IsCancellationRequested)
         {
             return;
         }

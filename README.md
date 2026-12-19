@@ -46,10 +46,10 @@ Point at the icon to see the temperature and the Chroma state. Right-click the i
 
 | Item | Action |
 |---|---|
-| Status | Shows if the app and each runtime dependency work: Chroma SDK, Synapse CPU temperature, .NET Framework. |
+| On | On: the strip shows the temperature. Off: Synapse controls the lighting of the pad. The app starts with On. |
+| Status | Shows if the app and each runtime dependency work: Chroma SDK, Synapse CPU temperature, .NET Framework. Also shows the version, the About text and the link to this repository. |
 | Start at logon | Starts the app when you log on. The uninstaller removes this entry. |
 | Uninstall | Starts the uninstall of the MSI. Available only for an MSI installation. |
-| GitHub page | Opens this repository in the browser. |
 | Exit | Stops the app. Synapse controls the lighting again. |
 
 The Start menu entry **Razer Chroma Heat Pad** starts the app again after **Exit**, or when **Start at logon** is off.

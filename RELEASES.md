@@ -12,8 +12,9 @@
 
 ### UI changes
 - The tray icon is a green three-armed star on a black rounded square with an RGB outline.
-- The tray menu has the items Status, Start at logon, Uninstall, GitHub page and Exit.
-- The Status window shows if the app and each runtime dependency work.
+- The tray menu has the items On, Status, Start at logon, Uninstall and Exit.
+- Off gives the lighting of the pad back to Synapse.
+- The Status window shows if the app and each runtime dependency work, the About text and the link to the repository.
 - A Start menu entry starts the app.
 
 ## 0.1.0 — 2026-12-18 — c0094cb61a0f
