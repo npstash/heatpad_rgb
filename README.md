@@ -68,6 +68,8 @@ from all red to all green, the strip needs approximately 7 seconds.
 
 Point at the icon to see the temperatures and the Chroma state. Right-click the icon for the menu:
 
+![The tray menu](docs/media/tray-menu.png)
+
 | Item | Action |
 |---|---|
 | On | On: the strip shows the temperature. Off: Synapse controls the lighting of the pad. The app starts with On. |
@@ -75,6 +77,8 @@ Point at the icon to see the temperatures and the Chroma state. Right-click the 
 | Start at logon... | Opens **Settings > Apps > Startup**. There, switch **HeatPad RGB** on or off. |
 | Uninstall... | Opens **Settings > Apps > Installed apps**. There, remove **HeatPad RGB**. |
 | Exit | Stops the app. Synapse controls the lighting again. |
+
+![The Status window](docs/media/status.png)
 
 The Start menu entry **HeatPad RGB** starts the app again after **Exit**, or when **Start at logon** is off.
 

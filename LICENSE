@@ -1,60 +1,23 @@
-HeatPad RGB Noncommercial License 1.0
+MIT License
 
 Copyright (c) 2026 Nestor Pawlowski
 
-1. Scope
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
 
-"The Software" is the source code and the other files of this repository, and each program that is built from
-them. The third-party parts that the file NOTICE lists are not part of the Software. Their own licenses apply
-to them.
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
 
-2. Permission
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 
-For a noncommercial purpose, you may use, run, copy, build and change the Software, and give copies of the
-Software, changed or unchanged, to other persons.
-
-3. Noncommercial purpose
-
-A purpose is noncommercial if no person sells the Software, a changed version of it, or a product or a service
-that contains it or depends on it, and no person asks for a payment for them. Personal use, hobby use, research,
-education, and the use by charities, schools and public bodies are noncommercial.
-
-To run the program on any computer, also a computer that you use for work, is a noncommercial purpose.
-
-4. Commercial purpose
-
-Each other purpose is commercial. For a commercial purpose, you must get a written permission from the copyright
-holder first.
-
-5. Conditions
-
-When you give a copy of the Software to another person:
-
-a. Keep the copyright notice above, this license and the file NOTICE in the copy.
-b. Give the copy under this license only.
-c. If you changed the Software, say so clearly in the copy.
-
-6. Names and logos
-
-This license gives no right to use the name "HeatPad RGB", its logo, or the names and trademarks of third
-parties. A changed version must have a different name.
-
-7. Patents
-
-The copyright holder gives you a license to each of their patents that the Software uses, for the purposes that
-this license permits.
-
-8. No warranty
-
-The Software is supplied "as is", without warranty of any kind, express or implied. This includes the
-warranties of merchantability, of fitness for a particular purpose and of non-infringement.
-
-9. No liability
-
-The copyright holder is not responsible for damage, loss of data or other loss that the use of the Software
-or the inability to use it causes. This applies to direct, indirect and consequential damage.
-
-10. End of the license
-
-If you do not obey this license, it ends for you. If you correct the violation within 30 days after the copyright
-holder tells you about it, the license continues.
+The MIT License does not apply to the third-party parts that the file NOTICE lists.

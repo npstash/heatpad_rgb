@@ -10,8 +10,8 @@ internal readonly record struct StatusLine(bool Ok, string Text);
 internal sealed class StatusWindow : Form
 {
     private const string AboutText =
-        "Shows the CPU temperature on the LED strip of the Razer Laptop Cooling Pad: "
-        + "green at 60 °C or less, red at 100 °C or more.\n"
+        "Shows the CPU and the GPU temperature on the LED strip of the Razer Laptop Cooling Pad: "
+        + "green when cool, red when hot.\n"
         + "Copyright © 2026 Nestor Pawlowski. Free to use, with no warranty.\n"
         + "RAZER is the trademark or registered trademark of Razer Inc. This app is not a Razer product.";
 
