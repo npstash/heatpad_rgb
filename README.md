@@ -21,8 +21,6 @@ Razer Laptop Cooling Pad: green when cool, red when hot.
 - **Tray icon.** Turn the strip on or off, start the app at logon, and see the status of all requirements.
 - **Works with Razer Synapse.** When the app is off or closed, Synapse controls the lighting again.
 
-![HeatPad RGB on the Razer Laptop Cooling Pad](docs/media/photo.jpg)
-
 ## Download and install
 
 1. Download `HeatPadRGB-<version>.msi` from the [latest release](https://github.com/npstash/heatpad_rgb/releases/latest).
