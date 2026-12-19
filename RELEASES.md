@@ -1,5 +1,17 @@
 # Releases
 
+## 0.2.0 — 2026-12-19 — 318d9b9a5b76
+
+### Functional changes
+- A per-user MSI installer installs the app with no administrator rights, after the user accepts the license agreement.
+- The GitHub release has the MSI.
+- The settings are built in. The app reads no settings file.
+- The app reads the temperature only from the Windows thermal zones. The LibreHardwareMonitor source is removed.
+
+### UI changes
+- The tray icon is a green three-armed star on a black rounded square with an RGB outline.
+- The tray menu has the items Start at logon, GitHub page and Exit.
+
 ## 0.1.0 — 2026-12-18 — c0094cb61a0f
 
 ### Functional changes

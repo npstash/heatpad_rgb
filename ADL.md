@@ -17,3 +17,11 @@
 - 20261218-15 Opus-5.5 651be2aa85b2 Read the settings file with the JSON serializer of the framework, with no other dependency
 - 20261218-16 Nestor 2820a66d64f4 Write the settings file as JSON without comments; the README describes each setting
 - 20261218-17 Opus-5.5 89c866f6419f Send the cooling pad strip as the 15 LEDs of the mousepad category; Synapse ignores LEDs 15 to 19
+- 20261219-01 Nestor 318d9b9a5b76 Build the settings into the exe; the app reads no settings file
+- 20261219-02 Nestor 318d9b9a5b76 Remove the LibreHardwareMonitor temperature source
+- 20261219-03 Nestor 318d9b9a5b76 Install the app for the current user only, with an MSI that needs no administrator rights
+- 20261219-04 Nestor 318d9b9a5b76 Build the MSI with WiX Toolset 5 in GitHub Actions and release the MSI
+- 20261219-05 Nestor 318d9b9a5b76 Show the installer and the program under free-to-use terms with no warranty; keep the source code view-only
+- 20261219-06 Nestor 318d9b9a5b76 Show a green three-armed star with curved arms on a black rounded square with an RGB outline as the app icon
+- 20261219-07 Nestor 318d9b9a5b76 Give the tray menu the items Start at logon, GitHub page and Exit
+- 20261219-08 Opus-5.5 318d9b9a5b76 Start the app at logon through the Run key of the user registry; the uninstaller removes the entry
