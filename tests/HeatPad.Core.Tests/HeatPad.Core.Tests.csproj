@@ -13,7 +13,6 @@
     <Using Include="Xunit" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="../../src/HeatPad/heatpad.json" Link="heatpad.json" CopyToOutputDirectory="PreserveNewest" />
     <ProjectReference Include="../../src/HeatPad.Core/HeatPad.Core.csproj" />
   </ItemGroup>
 </Project>

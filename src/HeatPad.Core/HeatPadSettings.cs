@@ -1,15 +1,5 @@
 namespace HeatPad.Core;
 
-/// <summary>The kind of the temperature source.</summary>
-public enum SourceKind
-{
-    /// <summary>The ACPI thermal zones of Windows, through the performance counters. Needs no other program.</summary>
-    ThermalZone,
-
-    /// <summary>The web server of LibreHardwareMonitor (data.json).</summary>
-    LibreHardwareMonitor,
-}
-
 /// <summary>A device category of the Chroma SDK that can show the strip.</summary>
 public enum ChromaDevice
 {
@@ -60,81 +50,21 @@ public sealed record TargetSettings
     public int? LedCount { get; set; }
 }
 
-/// <summary>The temperature source.</summary>
-public sealed record SourceSettings
+/// <summary>The settings of the application. They are built in: a change needs a new build.</summary>
+public sealed class HeatPadSettings
 {
-    public SourceKind Kind { get; set; } = SourceKind.ThermalZone;
+    /// <summary>The strip is all green at or below this temperature.</summary>
+    public double CoolCelsius { get; } = 60;
 
-    /// <summary>A part of the name of the thermal zone instance. Null uses the hottest zone.</summary>
-    public string? ThermalZone { get; set; }
-
-    public string LibreHardwareMonitorUrl { get; set; } = "http://localhost:8085/data.json";
-
-    /// <summary>The SensorId of the sensor, e.g. "/intelcpu/0/temperature/0". Null uses the CPU package sensor.</summary>
-    public string? LibreHardwareMonitorSensorId { get; set; }
-
-    /// <summary>The update period of LibreHardwareMonitor. The loop does not read more frequently.</summary>
-    public int LibreHardwareMonitorPeriodMilliseconds { get; set; } = 1000;
-}
-
-/// <summary>The settings of the application, from the file heatpad.json.</summary>
-public sealed record HeatPadSettings
-{
-    public double CoolCelsius { get; set; } = 60;
-
-    public double HotCelsius { get; set; } = 100;
+    /// <summary>The strip is all red at or above this temperature.</summary>
+    public double HotCelsius { get; } = 100;
 
     /// <summary>The preferred period of the update loop.</summary>
-    public int RefreshMilliseconds { get; set; } = 250;
+    public int RefreshMilliseconds { get; } = 250;
 
-    public SourceSettings Source { get; set; } = new();
-
-    public IReadOnlyList<TargetSettings> Targets { get; set; } =
+    /// <summary>The device categories that show the strip.</summary>
+    public IReadOnlyList<TargetSettings> Targets { get; } =
     [
         new TargetSettings { Device = ChromaDevice.CoolingPad },
     ];
-
-    /// <summary>Parses the JSON text of the settings file.</summary>
-    public static HeatPadSettings Parse(string json)
-    {
-        HeatPadSettings settings = SettingsFile.Read(json);
-        settings.Validate();
-        return settings;
-    }
-
-    /// <summary>Reads the settings file. If the file does not exist, gives the default settings.</summary>
-    public static HeatPadSettings Load(string path)
-    {
-        return File.Exists(path) ? Parse(File.ReadAllText(path)) : new HeatPadSettings();
-    }
-
-    public void Validate()
-    {
-        if (!(HotCelsius > CoolCelsius))
-        {
-            throw new FormatException("hotCelsius must be above coolCelsius.");
-        }
-        if (RefreshMilliseconds < 1)
-        {
-            throw new FormatException("refreshMilliseconds must be 1 or more.");
-        }
-        if (Source.LibreHardwareMonitorPeriodMilliseconds < 1)
-        {
-            throw new FormatException("libreHardwareMonitorPeriodMilliseconds must be 1 or more.");
-        }
-        if (Targets.Count == 0)
-        {
-            throw new FormatException("targets must contain one target or more.");
-        }
-        foreach (TargetSettings target in Targets)
-        {
-            int available = target.Device.LedCount();
-            int count = target.LedCount ?? (available - target.FirstLed);
-            if (target.FirstLed < 0 || count < 1 || target.FirstLed + count > available)
-            {
-                throw new FormatException(
-                    $"The LED range of the target {target.Device} must be inside 0..{available - 1}.");
-            }
-        }
-    }
 }

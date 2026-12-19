@@ -1,3 +1,4 @@
 .local_assets/
 bin/
 obj/
+__pycache__/

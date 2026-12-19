@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Globalization;
 using HeatPad.Core;
 
@@ -8,6 +9,9 @@ internal sealed class TrayContext : ApplicationContext
 {
     // NotifyIcon.Text of .NET Framework accepts a maximum of 63 characters. A longer text throws an exception.
     private const int MaxTooltipLength = 63;
+
+    private const string ProjectUrl = "https://github.com/npstash/razer_chroma_heat_pad";
+    private const string IconResource = "HeatPad.ico";
 
     private static readonly TimeSpan IdentifyStep = TimeSpan.FromSeconds(3);
 
@@ -25,6 +29,7 @@ internal sealed class TrayContext : ApplicationContext
     private readonly DateTime _startUtc = DateTime.UtcNow;
     private readonly ChromaOutput _chroma = new();
     private readonly NotifyIcon _icon;
+    private readonly Icon _trayIcon;
     private readonly CancellationTokenSource _stop = new();
     private readonly System.Windows.Forms.Timer _timer = new();
     private bool _busy;
@@ -35,11 +40,17 @@ internal sealed class TrayContext : ApplicationContext
     {
         _settings = settings;
         _source = source;
+        var autostart = new ToolStripMenuItem("Start at logon") { CheckOnClick = true, Checked = Autostart.IsEnabled };
+        autostart.CheckedChanged += (_, _) => SetAutostart(autostart.Checked);
         var menu = new ContextMenuStrip();
+        menu.Items.Add(autostart);
+        menu.Items.Add("GitHub page", image: null, onClick: (_, _) => OpenProjectPage());
+        menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add("Exit", image: null, onClick: (_, _) => Stop());
+        _trayIcon = LoadIcon();
         _icon = new NotifyIcon
         {
-            Icon = SystemIcons.Application,
+            Icon = _trayIcon,
             Text = "Razer Chroma Heat Pad",
             ContextMenuStrip = menu,
             Visible = true,
@@ -59,11 +70,36 @@ internal sealed class TrayContext : ApplicationContext
             _icon.Visible = false;
             _icon.ContextMenuStrip?.Dispose();
             _icon.Dispose();
+            _trayIcon.Dispose();
             _chroma.Dispose();
             _source?.Dispose();
             _stop.Dispose();
         }
         base.Dispose(disposing);
+    }
+
+    private static Icon LoadIcon()
+    {
+        using Stream stream = typeof(TrayContext).Assembly.GetManifestResourceStream(IconResource)
+            ?? throw new InvalidOperationException("The exe has no icon resource.");
+        return new Icon(stream, SystemInformation.SmallIconSize);
+    }
+
+    private static void OpenProjectPage()
+    {
+        using Process? browser = Process.Start(new ProcessStartInfo(ProjectUrl) { UseShellExecute = true });
+    }
+
+    private static void SetAutostart(bool enabled)
+    {
+        if (enabled)
+        {
+            Autostart.Enable();
+        }
+        else
+        {
+            Autostart.Disable();
+        }
     }
 
     private void Stop()

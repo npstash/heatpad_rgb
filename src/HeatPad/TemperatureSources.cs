@@ -13,6 +13,19 @@ internal interface ITemperatureSource : IDisposable
     Task<TemperatureReading> ReadAsync(CancellationToken cancellationToken);
 }
 
+/// <summary>A source that could not start. Each read gives its error: the strip shows the unknown state.</summary>
+internal sealed class FailedSource(string message) : ITemperatureSource
+{
+    public TimeSpan UpdatePeriod => TimeSpan.Zero;
+
+    public Task<TemperatureReading> ReadAsync(CancellationToken cancellationToken) =>
+        throw new InvalidOperationException(message);
+
+    public void Dispose()
+    {
+    }
+}
+
 /// <summary>Sweeps the temperature up and down, to show the gradient without heat.</summary>
 internal sealed class DemoSource(double lowCelsius, double highCelsius) : ITemperatureSource
 {
