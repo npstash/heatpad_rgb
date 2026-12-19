@@ -1,4 +1,5 @@
 // A small C interface over the NVIDIA FrameView SDK: it reads the CPU package temperature and the GPU temperature.
+// It also has the custom actions of the installer that check the runtime dependencies.
 // It links FvSDK_x64.lib of the installed NVIDIA FrameView SDK and calls only the documented FvSDK functions.
 #include <windows.h>
 #include <msi.h>
@@ -201,6 +202,79 @@ extern "C" __declspec(dllexport) UINT __stdcall CheckCpuSource(MSIHANDLE install
     if (!message.empty())
     {
         MsiSetPropertyW(install, L"HEATPADCHECKMESSAGE", message.c_str());
+    }
+    return ERROR_SUCCESS;
+}
+
+// APPINFOTYPE of the Razer Chroma SDK.
+struct ChromaAppInfo
+{
+    wchar_t Title[256];
+    wchar_t Description[1024];
+    wchar_t AuthorName[256];
+    wchar_t AuthorContact[256];
+    DWORD SupportedDevice;
+    DWORD Category;
+};
+
+// Custom action of the installer: connects to the Razer Chroma SDK and disconnects at once. It changes no colors.
+// Sets HEATPADCHROMA if this works. Else sets HEATPADCHROMAMESSAGE to the reason, for the launch condition.
+extern "C" __declspec(dllexport) UINT __stdcall CheckChroma(MSIHANDLE install)
+{
+    std::wstring message;
+    HMODULE sdk = LoadLibraryExW(L"RzChromaSDK64.dll", nullptr, LOAD_LIBRARY_SEARCH_SYSTEM32);
+    if (sdk == nullptr)
+    {
+        message = L"HeatPad RGB needs the Razer Chroma SDK (RzChromaSDK64.dll), but it is not installed. "
+                  L"Install Razer Synapse with Chroma, then run this installer again.";
+    }
+    else
+    {
+        typedef LONG(__cdecl * InitSdkFunction)(ChromaAppInfo*);
+        typedef LONG(__cdecl * InitFunction)();
+        typedef LONG(__cdecl * UnInitFunction)();
+        auto initSdk = (InitSdkFunction)GetProcAddress(sdk, "InitSDK");
+        auto init = (InitFunction)GetProcAddress(sdk, "Init");
+        auto unInit = (UnInitFunction)GetProcAddress(sdk, "UnInit");
+        LONG result = -1;
+        if (initSdk != nullptr)
+        {
+            ChromaAppInfo info = {};
+            wcscpy_s(info.Title, L"HeatPad RGB installer");
+            wcscpy_s(info.Description, L"Checks the Chroma SDK before the installation.");
+            wcscpy_s(info.AuthorName, L"heatpad_rgb");
+            wcscpy_s(info.AuthorContact, L"-");
+            info.SupportedDevice = 0x08;
+            info.Category = 1;
+            result = initSdk(&info);
+        }
+        else if (init != nullptr)
+        {
+            result = init();
+        }
+        if (result == 0)
+        {
+            if (unInit != nullptr)
+            {
+                unInit();
+            }
+            MsiSetPropertyW(install, L"HEATPADCHROMA", L"1");
+        }
+        else if (result == 1062)
+        {
+            message = L"The Razer Chroma SDK does not answer: the Chroma service of Razer Synapse is not running. "
+                      L"Start Razer Synapse, then run this installer again.";
+        }
+        else
+        {
+            message = L"The Razer Chroma SDK does not start (result " + std::to_wstring(result) + L"). "
+                      L"Restart or update Razer Synapse, then run this installer again.";
+        }
+        FreeLibrary(sdk);
+    }
+    if (!message.empty())
+    {
+        MsiSetPropertyW(install, L"HEATPADCHROMAMESSAGE", message.c_str());
     }
     return ERROR_SUCCESS;
 }

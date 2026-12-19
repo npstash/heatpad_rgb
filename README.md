@@ -30,8 +30,8 @@ and the GPU temperature on the LED strip of the Razer Laptop Cooling Pad: green 
    Windows can show a SmartScreen warning, because the MSI has no signature. Select **More info > Run anyway**.
 3. On the last page, keep **Start now** and **Start at logon** selected.
 
-The installer checks the requirements below, and reads one CPU temperature. If a requirement is missing,
-it stops with the reason and installs nothing.
+The installer checks the requirements below: it connects to the Razer Chroma SDK for a moment (no color changes),
+and reads one CPU temperature. If a requirement is missing, it stops with the reason and installs nothing.
 To remove the app, use **Settings > Apps > Installed apps**, or **Uninstall** in the tray menu.
 
 ## Requirements

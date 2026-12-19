@@ -33,28 +33,29 @@
     <Property Id="NETFX4RELEASE">
       <RegistrySearch Root="HKLM" Key="SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full" Name="Release" Type="raw" Bitness="always64" />
     </Property>
-    <Property Id="CHROMASDK">
-      <DirectorySearch Id="ChromaSdkFolder" Path="[System64Folder]" Depth="0">
-        <FileSearch Name="RzChromaSDK64.dll" />
-      </DirectorySearch>
-    </Property>
     <!-- CheckCpuSource reads a CPU temperature through the NVIDIA FrameView SDK. It sets HEATPADCPUSOURCE if this works,
          else HEATPADCHECKMESSAGE with the reason. -->
     <Property Id="HEATPADCPUSOURCE" Secure="yes" />
     <Property Id="HEATPADCHECKMESSAGE" Value="HeatPad RGB cannot check the CPU temperature source." Secure="yes" />
     <Binary Id="HeatPadFvBinary" SourceFile="$(var.FrameViewHelperPath)" />
     <CustomAction Id="CheckCpuSource" BinaryRef="HeatPadFvBinary" DllEntry="CheckCpuSource" Execute="immediate" Return="ignore" />
+    <!-- CheckChroma connects to the Razer Chroma SDK and disconnects at once. It sets HEATPADCHROMA if this works,
+         else HEATPADCHROMAMESSAGE with the reason. -->
+    <Property Id="HEATPADCHROMA" Secure="yes" />
+    <Property Id="HEATPADCHROMAMESSAGE" Value="HeatPad RGB cannot check the Razer Chroma SDK." Secure="yes" />
+    <CustomAction Id="CheckChroma" BinaryRef="HeatPadFvBinary" DllEntry="CheckChroma" Execute="immediate" Return="ignore" />
     <InstallUISequence>
-      <Custom Action="CheckCpuSource" Before="LaunchConditions" Condition="NOT Installed AND NOT HEATPADCPUSOURCE" />
+      <Custom Action="CheckChroma" Before="LaunchConditions" Condition="NOT Installed AND NOT HEATPADCHROMA" />
+      <Custom Action="CheckCpuSource" After="CheckChroma" Condition="NOT Installed AND NOT HEATPADCPUSOURCE" />
     </InstallUISequence>
     <InstallExecuteSequence>
-      <Custom Action="CheckCpuSource" Before="LaunchConditions" Condition="NOT Installed AND NOT HEATPADCPUSOURCE" />
+      <Custom Action="CheckChroma" Before="LaunchConditions" Condition="NOT Installed AND NOT HEATPADCHROMA" />
+      <Custom Action="CheckCpuSource" After="CheckChroma" Condition="NOT Installed AND NOT HEATPADCPUSOURCE" />
     </InstallExecuteSequence>
     <!-- A raw DWORD value is "#" and the decimal number. Release 528040 and later is .NET Framework 4.8. -->
     <Launch Condition="Installed OR NETFX4RELEASE &gt;= &quot;#528040&quot;"
             Message="HeatPad RGB needs .NET Framework 4.8 or later. Install it with Windows Update, then run this installer again." />
-    <Launch Condition="Installed OR CHROMASDK"
-            Message="HeatPad RGB needs the Razer Chroma SDK (RzChromaSDK64.dll). Install Razer Synapse with Chroma, then run this installer again." />
+    <Launch Condition="Installed OR HEATPADCHROMA" Message="[HEATPADCHROMAMESSAGE]" />
     <Launch Condition="Installed OR HEATPADCPUSOURCE" Message="[HEATPADCHECKMESSAGE]" />
 
     <Icon Id="AppIcon" SourceFile="$(var.IconPath)" />
