@@ -11,17 +11,21 @@
     <RootNamespace>HeatPad</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <GenerateSupportedRuntime>false</GenerateSupportedRuntime>
+    <!-- assets/make_icon.py draws the icon into .local_assets/icon/ before the build. -->
+    <HeatPadIcon>$(MSBuildThisFileDirectory)../../.local_assets/icon/heatpad.ico</HeatPadIcon>
+    <ApplicationIcon>$(HeatPadIcon)</ApplicationIcon>
   </PropertyGroup>
+  <Target Name="MakeIcon" BeforeTargets="PrepareForBuild" Inputs="$(MSBuildThisFileDirectory)../../assets/make_icon.py" Outputs="$(HeatPadIcon)">
+    <Exec Command="python3 &quot;$(MSBuildThisFileDirectory)../../assets/make_icon.py&quot; &quot;$(HeatPadIcon)&quot;" />
+  </Target>
   <ItemGroup>
     <!-- The core sources compile into the exe: the app is one file. -->
     <Compile Include="../HeatPad.Core/*.cs" Link="Core/%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
-    <Reference Include="System.Net.Http" />
     <Reference Include="System.Runtime.Serialization" />
-    <Reference Include="System.Xml.Linq" />
   </ItemGroup>
   <ItemGroup>
-    <None Update="heatpad.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <EmbeddedResource Include="$(HeatPadIcon)" LogicalName="HeatPad.ico" />
   </ItemGroup>
 </Project>

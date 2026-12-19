@@ -49,6 +49,14 @@ internal sealed unsafe class ChromaOutput : IDisposable
 
     public void Dispose() => Disconnect();
 
+    /// <summary>Gives the lighting back to Synapse. The next Show connects again.</summary>
+    public void Release()
+    {
+        Disconnect();
+        _nextAttemptUtc = DateTime.MinValue;
+        Status = "Chroma: off";
+    }
+
     private bool EnsureInitialized()
     {
         if (_initialized)

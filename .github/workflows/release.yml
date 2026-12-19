@@ -1,10 +1,13 @@
 name: Release
 
-# Publishes a GitHub release for each new version in Directory.Build.props.
-# The release has the files RazerChromaHeatPad.exe and heatpad.json, and the notes from RELEASES.md.
+# Builds the MSI installer for each push and pull request.
+# A push to main with a new version in Directory.Build.props publishes a GitHub release with the MSI
+# and the notes from RELEASES.md.
 
 on:
   push:
+    branches: [main]
+  pull_request:
     branches: [main]
   workflow_dispatch:
 
@@ -12,48 +15,78 @@ permissions:
   contents: write
 
 jobs:
+  exe:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: version
+        run: echo "version=$(sed -n 's|.*<Version>\(.*\)</Version>.*|\1|p' Directory.Build.props)" >> "$GITHUB_OUTPUT"
+      - name: run.sh test
+        run: bash run.sh test
+      - name: run.sh build
+        run: bash run.sh build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exe
+          path: |
+            .local_assets/publish/RazerChromaHeatPad.exe
+            .local_assets/icon/heatpad.ico
+
+  msi:
+    needs: exe
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: exe
+          path: build
+      - name: Install WiX Toolset 5
+        shell: pwsh
+        run: |
+          dotnet tool install --global wix --version 5.0.2
+          wix extension add --global WixToolset.UI.wixext/5.0.2 WixToolset.Util.wixext/5.0.2
+      - name: Build the MSI
+        shell: pwsh
+        working-directory: installer
+        run: |
+          $exe = Get-ChildItem -Path ../build -Recurse -Filter RazerChromaHeatPad.exe | Select-Object -First 1
+          $ico = Get-ChildItem -Path ../build -Recurse -Filter heatpad.ico | Select-Object -First 1
+          wix build Package.wxs -arch x64 `
+            -ext WixToolset.UI.wixext -ext WixToolset.Util.wixext `
+            -d Version=${{ needs.exe.outputs.version }} -d ExePath=$($exe.FullName) -d IconPath=$($ico.FullName) `
+            -o ../RazerChromaHeatPad-${{ needs.exe.outputs.version }}.msi
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: msi
+          path: RazerChromaHeatPad-${{ needs.exe.outputs.version }}.msi
+
   release:
+    needs: [exe, msi]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
-      - id: version
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          version="$(sed -n 's|.*<Version>\(.*\)</Version>.*|\1|p' Directory.Build.props)"
-          echo "tag=v$version" >> "$GITHUB_OUTPUT"
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-          if gh release view "v$version" >/dev/null 2>&1; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-            echo "Release v$version exists - nothing to do."
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: run.sh test
-        if: steps.version.outputs.exists == 'false'
-        run: bash run.sh test
-
-      - name: run.sh build
-        if: steps.version.outputs.exists == 'false'
-        run: bash run.sh build
-
+      - uses: actions/download-artifact@v4
+        with:
+          name: msi
       - name: Create the release
-        if: steps.version.outputs.exists == 'false'
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.version.outputs.version }}
-          TAG: ${{ steps.version.outputs.tag }}
+          VERSION: ${{ needs.exe.outputs.version }}
         run: |
+          if gh release view "v$VERSION" >/dev/null 2>&1; then
+            echo "Release v$VERSION exists - nothing to do."
+            exit 0
+          fi
           # The notes are the entry of the version in RELEASES.md, without its header.
           awk -v v="$VERSION" '
             /^## / { if (found) exit; if (index($0, "## " v " ") == 1) { found = 1; next } }
             found { print }
           ' RELEASES.md > "$RUNNER_TEMP/notes.md"
-          gh release create "$TAG" \
-            .local_assets/publish/RazerChromaHeatPad.exe \
-            .local_assets/publish/heatpad.json \
-            --target "$GITHUB_SHA" --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md"
+          gh release create "v$VERSION" "RazerChromaHeatPad-$VERSION.msi" \
+            --target "$GITHUB_SHA" --title "v$VERSION" --notes-file "$RUNNER_TEMP/notes.md"

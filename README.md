@@ -25,111 +25,105 @@ The update period is 250 ms. If the temperature source updates more slowly, the 
 
 ## Requirements
 
-- Windows 10 or later, x64.
+- Windows 10 (version 1903 and later) or Windows 11, x64.
 - Razer Synapse with the Chroma SDK. In Synapse, enable Chroma Connect for the app.
-- .NET Framework 4.8. Windows 10 (version 1903 and later) and Windows 11 contain it.
-
-## Build
-
-A push to `main` with a new version in `Directory.Build.props` makes a GitHub release with the two files.
-
-`run.sh` installs the .NET SDK into `.local_assets/dotnet/`. Run it on Linux, WSL or Git Bash.
-
-```bash
-./run.sh build   # publishes .local_assets/publish/RazerChromaHeatPad.exe and heatpad.json
-./run.sh test    # runs the tests
-```
+- .NET Framework 4.8. Windows contains it.
 
 ## Install
 
-1. Download `RazerChromaHeatPad.exe` and `heatpad.json` from the latest release on the
+1. Download `RazerChromaHeatPad-<version>.msi` from the latest release on the
    [Releases page](https://github.com/npstash/razer_chroma_heat_pad/releases).
-   Or build them with `./run.sh build`.
-2. Put the two files into one folder, e.g. `%LOCALAPPDATA%\RazerChromaHeatPad`.
-3. Start `RazerChromaHeatPad.exe`. An icon appears in the notification area.
-   Windows can show a SmartScreen warning, because the exe has no signature. Select **More info > Run anyway**.
-4. Point at the icon to see the temperature and the Chroma state. Right-click the icon and select **Exit** to stop.
-5. To start the app at logon, put a shortcut to the exe into the folder `shell:startup`.
+2. Open the MSI. Accept the license agreement. The installer needs no administrator rights.
+   It installs the app for the current user into `%LOCALAPPDATA%\Programs\RazerChromaHeatPad`, with a Start menu entry.
+   Windows can show a SmartScreen warning, because the MSI has no signature. Select **More info > Run anyway**.
+3. On the last page, keep **Start Razer Chroma Heat Pad** selected. An icon appears in the notification area.
 
-Restart the app after a change of `heatpad.json`.
+To remove the app, use **Settings > Apps > Installed apps**.
 
-## Find the device category of the cooling pad
+## Tray icon
 
-The Chroma SDK has no device category for a cooling pad. Synapse sends the effects of one of the old categories to it.
-With Synapse 4, the Razer Laptop Cooling Pad shows the category `mousepad`. Synapse spreads LEDs 0 to 14 over the strip,
-from right to left. It ignores LEDs 15 to 19 of `mousepadV2`. Thus `heatpad.json` sends the strip to `coolingPad`:
-the category `mousepad` with 15 LEDs. Do the steps below if the pad stays dark.
+Point at the icon to see the temperature and the Chroma state. Right-click the icon for the menu:
 
-1. Start `RazerChromaHeatPad.exe --identify`.
-2. The app lights one category at a time, for 3 seconds each:
+| Item | Action |
+|---|---|
+| On | On: the strip shows the temperature. Off: Synapse controls the lighting of the pad. The app starts with On. |
+| Status | Shows if the app and each runtime dependency work: Chroma SDK, Synapse CPU temperature, .NET Framework. Also shows the version, the About text and the link to this repository. |
+| Start at logon | Starts the app when you log on. The uninstaller removes this entry. |
+| Uninstall | Starts the uninstall of the MSI. Available only for an MSI installation. |
+| Exit | Stops the app. Synapse controls the lighting again. |
 
-   | Color | Category |
-   |---|---|
-   | Red | `mousepad` |
-   | Blue | `mousepadV2` |
-   | White | `chromaLink` |
-   | Magenta | `keyboard` |
-
-3. Write down the colors that the cooling pad shows.
-4. In `heatpad.json`, keep only these categories in `targets`. Prefer the category with the most LEDs on the pad.
-
-`keyboard` also changes the laptop keyboard. `mousepad` also changes a Razer mouse mat.
-
-To see the gradient without heat, start `RazerChromaHeatPad.exe --demo`. The temperature then goes from 50 °C to 110 °C and back in 20 seconds.
+The Start menu entry **Razer Chroma Heat Pad** starts the app again after **Exit**, or when **Start at logon** is off.
 
 ## Settings
 
-The file `heatpad.json` next to the exe holds the settings, in JSON without comments.
-If the file does not exist, the app uses the defaults. A setting that the file does not contain gets its default.
+The settings are in the code: [HeatPadSettings.cs](src/HeatPad.Core/HeatPadSettings.cs). Change them and make a new build.
 
-| Setting | Default | Description |
-|---|---|---|
-| `coolCelsius` | 60 | The strip is all green at or below this temperature. |
-| `hotCelsius` | 100 | The strip is all red at or above this temperature. |
-| `refreshMilliseconds` | 250 | The preferred update period. A slower temperature source makes the period longer. |
-| `source.kind` | `thermalZone` | The temperature source: `thermalZone` or `libreHardwareMonitor`. See below. |
-| `source.thermalZone` | `null` | A part of a thermal zone name. `null` uses the hottest zone. |
-| `source.libreHardwareMonitorUrl` | `http://localhost:8085/data.json` | The data address of LibreHardwareMonitor. |
-| `source.libreHardwareMonitorSensorId` | `null` | The SensorId of the sensor. `null` uses `CPU Package`. |
-| `source.libreHardwareMonitorPeriodMilliseconds` | 1000 | The update period of LibreHardwareMonitor. |
-| `targets` | one `coolingPad` target | The device categories that show the strip. |
-| `targets[].device` | `coolingPad` | `coolingPad` (15 LEDs), `mousepad` (15), `mousepadV2` (20), `chromaLink` (5) or `keyboard` (22 columns). `coolingPad` sends to the mousepad category, see above. |
-| `targets[].firstLed` | 0 | The first LED of the strip in the category. |
-| `targets[].ledCount` | `null` | The number of LEDs of the strip. `null` uses all LEDs from `firstLed` to the end. |
+| Setting | Value |
+|---|---|
+| `CoolCelsius` | 60: the strip is all green at or below this temperature. |
+| `HotCelsius` | 100: the strip is all red at or above this temperature. |
+| `RefreshMilliseconds` | 250: the preferred update period. A slower temperature source makes the period longer. |
+| `Targets` | `CoolingPad`: the Chroma device category that shows the strip. |
 
-## Temperature sources
+## The device category of the cooling pad
 
-### thermalZone
+The Chroma SDK has no device category for a cooling pad. Synapse 4 shows the category `mousepad` on the Razer Laptop
+Cooling Pad. It spreads LEDs 0 to 14 over the strip, from right to left, and ignores LEDs 15 to 19 of `mousepadV2`.
+Thus the target `CoolingPad` sends 15 LEDs in the category `mousepad`.
 
-The ACPI thermal zones of Windows, through the performance counter
-`\Thermal Zone Information(*)\High Precision Temperature`. It needs no administrator rights and no other program.
-The app uses the hottest zone. Set `source.thermalZone` to a part of a zone name to use one zone.
+For a different device, start `RazerChromaHeatPad.exe --identify`. The app lights one category at a time, for 3 seconds each:
 
-To see the zones, run this command in PowerShell. The values are in tenths of a kelvin.
+| Color | Category |
+|---|---|
+| Red | `Mousepad` |
+| Blue | `MousepadV2` |
+| White | `ChromaLink` |
+| Magenta | `Keyboard` |
 
-```powershell
-(Get-Counter '\Thermal Zone Information(*)\High Precision Temperature').CounterSamples | Select InstanceName, CookedValue
+`Keyboard` also changes the laptop keyboard. `Mousepad` also changes a Razer mouse mat.
+
+To see the gradient without heat, start `RazerChromaHeatPad.exe --demo`.
+The temperature then goes from 50 °C to 110 °C and back in 20 seconds.
+
+## Temperature source
+
+The app reads the CPU package temperature from the hardware monitor of Razer Synapse 4. It needs no administrator rights.
+
+- Synapse 4 downloads the client library `RzSystemCommon_v<version>.dll` into
+  `%LOCALAPPDATA%\Razer\RazerAppEngine\User Data\Apps\Common\RzDLLService`. The app loads the newest version.
+- The library gets the values through a named pipe from the hardware service of Synapse.
+- The service gives a new value each 500 ms, in whole degrees. Thus the strip updates each 500 ms.
+- After the start, the first value comes after approximately 5 seconds. Until then, the strip is blue.
+
+The ACPI thermal zones of Windows are not a usable source: on a Razer Blade 18, their values do not change with the CPU load.
+
+## Build
+
+A push or a pull request to `main` builds the MSI in GitHub Actions. A push to `main` with a new version in
+`Directory.Build.props` publishes a GitHub release with the MSI.
+
+To build the exe on Linux or WSL:
+
+```bash
+./run.sh build   # .local_assets/publish/RazerChromaHeatPad.exe
+./run.sh test    # runs the tests
 ```
 
-The firmware of the laptop sets the zones. A zone can show a different value than the CPU package.
+`run.sh` installs the .NET SDK into `.local_assets/dotnet/`. The build draws the icon with
+[make_icon.py](assets/make_icon.py), and needs Python 3. The MSI needs WiX Toolset 5 on Windows:
+see [release.yml](.github/workflows/release.yml).
 
-### libreHardwareMonitor
+## License
 
-The web server of [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor).
-It gives the CPU package temperature.
-
-1. Start LibreHardwareMonitor as administrator.
-2. Select **Options > Remote Web Server > Run**.
-3. Set `source.kind` to `libreHardwareMonitor`.
-
-The app uses the sensor `CPU Package`. Set `source.libreHardwareMonitorSensorId` to use a different sensor,
-e.g. `/gpu-nvidia/0/temperature/0`. The SensorId values are in `http://localhost:8085/data.json`.
-The app reads the source each `libreHardwareMonitorPeriodMilliseconds` (1000 ms), the default update period of LibreHardwareMonitor.
+- Source code: see [LICENSE](LICENSE).
+- Installer and program: free to use, with no warranty. See [License.rtf](installer/License.rtf).
 
 ## Structure
 
 | Folder | Content |
 |---|---|
 | `src/HeatPad.Core/` | Gradient, settings. netstandard2.0, for the tests on Linux. The exe compiles these sources in. |
-| `src/HeatPad/` | Windows app: Chroma SDK, temperature sources, tray icon. |
+| `src/HeatPad/` | Windows app: Chroma SDK, temperature source, tray icon. |
 | `tests/HeatPad.Core.Tests/` | Tests of `HeatPad.Core`. |
+| `assets/` | The script that draws the icon. |
+| `installer/` | The WiX source of the MSI and its license agreement. |

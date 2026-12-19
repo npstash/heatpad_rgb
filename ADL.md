@@ -17,3 +17,19 @@
 - 20261218-15 Opus-5.5 651be2aa85b2 Read the settings file with the JSON serializer of the framework, with no other dependency
 - 20261218-16 Nestor 2820a66d64f4 Write the settings file as JSON without comments; the README describes each setting
 - 20261218-17 Opus-5.5 89c866f6419f Send the cooling pad strip as the 15 LEDs of the mousepad category; Synapse ignores LEDs 15 to 19
+- 20261219-01 Nestor 318d9b9a5b76 Build the settings into the exe; the app reads no settings file
+- 20261219-02 Nestor 318d9b9a5b76 Remove the LibreHardwareMonitor temperature source
+- 20261219-03 Nestor 318d9b9a5b76 Install the app for the current user only, with an MSI that needs no administrator rights
+- 20261219-04 Nestor 318d9b9a5b76 Build the MSI with WiX Toolset 5 in GitHub Actions and release the MSI
+- 20261219-05 Nestor 318d9b9a5b76 Show the installer and the program under free-to-use terms with no warranty; keep the source code view-only
+- 20261219-06 Nestor 318d9b9a5b76 Show a green three-armed star with curved arms on a black rounded square with an RGB outline as the app icon
+- 20261219-07 Nestor 318d9b9a5b76 Give the tray menu the items Start at logon, GitHub page and Exit
+- 20261219-08 Opus-5.5 318d9b9a5b76 Start the app at logon through the Run key of the user registry; the uninstaller removes the entry
+- 20261219-09 Nestor 1ef22a9857db Read the CPU temperature through the libraries of Razer Synapse, with no administrator rights
+- 20261219-10 Opus-5.5 1ef22a9857db Read the CPU temperature from RzSystemCommon of Synapse 4, which gets it from the Synapse hardware service through a named pipe
+- 20261219-11 Opus-5.5 1ef22a9857db Update the strip each 500 ms, the sample period of the Synapse hardware monitor
+- 20261219-12 Nestor 1ef22a9857db Give the tray menu the items Status, Start at logon, Uninstall, GitHub page and Exit, and the installer a Start menu entry
+- 20261219-13 Nestor 1ef22a9857db Show a status window that tells if the app and each runtime dependency work
+- 20261219-14 Nestor 44285491df40 Give the tray menu an On toggle; Off gives the lighting of the pad back to Synapse
+- 20261219-15 Nestor 44285491df40 Show the About text, the app icon and the link to the repository in the status window, not in the tray menu
+- 20261219-16 Opus-5.5 44285491df40 Start the app with On; the app does not keep the On state across restarts
