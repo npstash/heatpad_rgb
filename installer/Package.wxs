@@ -50,13 +50,13 @@
     <StandardDirectory Id="ProgramMenuFolder" />
 
     <Feature Id="Main">
-      <Component Id="MainExe" Directory="INSTALLFOLDER">
+      <Component Id="MainExe" Directory="INSTALLFOLDER" Guid="{CBB34C14-6C01-4A6E-8C4F-B118EBC71144}">
         <File Id="MainExe" Source="$(var.ExePath)" />
         <RegistryValue Root="HKCU" Key="Software\RazerChromaHeatPad" Name="Installed" Type="integer" Value="1" KeyPath="yes" />
         <RemoveFolder Id="RemoveInstallFolder" On="uninstall" />
         <RemoveFolder Id="RemoveLocalProgramsFolder" Directory="LocalProgramsFolder" On="uninstall" />
       </Component>
-      <Component Id="StartMenuShortcut" Directory="ProgramMenuFolder">
+      <Component Id="StartMenuShortcut" Directory="ProgramMenuFolder" Guid="{A91F0E06-F4B7-4279-B2A0-750E3AB4044A}">
         <Shortcut Id="StartMenuShortcut" Name="Razer Chroma Heat Pad" Target="[#MainExe]"
                   WorkingDirectory="INSTALLFOLDER" Icon="AppIcon" />
         <RegistryValue Root="HKCU" Key="Software\RazerChromaHeatPad" Name="Shortcut" Type="integer" Value="1" KeyPath="yes" />
