@@ -1,5 +1,17 @@
 # Releases
 
+## 0.3.0 — 2026-12-19 — 4218ad404abf
+
+### Functional changes
+- The app reads the CPU package temperature from the NVIDIA FrameView SDK, which samples each 100 ms. The strip updates each 250 ms again.
+- If the FrameView SDK is not available, the app uses the hardware monitor of Razer Synapse as before.
+
+### UI changes
+- The Status window shows the temperature source in use.
+
+### Bug fixes
+- The strip follows the CPU temperature without a delay of many seconds. Before, the hardware monitor of Synapse gave values that were 10 seconds or more late.
+
 ## 0.2.0 — 2026-12-19 — 318d9b9a5b76
 
 ### Functional changes
