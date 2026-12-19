@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Globalization;
 using HeatPad.Core;
+using Microsoft.Win32;
 
 namespace HeatPad;
 
@@ -10,7 +11,6 @@ internal sealed class TrayContext : ApplicationContext
     // NotifyIcon.Text of .NET Framework accepts a maximum of 63 characters. A longer text throws an exception.
     private const int MaxTooltipLength = 63;
 
-    private const string ProjectUrl = "https://github.com/npstash/razer_chroma_heat_pad";
     private const string IconResource = "HeatPad.ico";
 
     private static readonly TimeSpan IdentifyStep = TimeSpan.FromSeconds(3);
@@ -34,6 +34,13 @@ internal sealed class TrayContext : ApplicationContext
     private readonly System.Windows.Forms.Timer _timer = new();
     private bool _busy;
 
+    // The state of the last update, for the status window.
+    private TemperatureReading? _lastReading;
+    private DateTime _lastReadingUtc;
+    private string _temperatureError = "No reading yet.";
+    private string _deviceResults = "No update yet.";
+    private bool _devicesOk;
+
     /// <param name="settings">The settings.</param>
     /// <param name="source">The temperature source. Null starts the identify mode.</param>
     public TrayContext(HeatPadSettings settings, ITemperatureSource? source)
@@ -42,8 +49,14 @@ internal sealed class TrayContext : ApplicationContext
         _source = source;
         var autostart = new ToolStripMenuItem("Start at logon") { CheckOnClick = true, Checked = Autostart.IsEnabled };
         autostart.CheckedChanged += (_, _) => SetAutostart(autostart.Checked);
+        var uninstall = new ToolStripMenuItem("Uninstall");
+        uninstall.Click += (_, _) => Uninstall();
         var menu = new ContextMenuStrip();
+        menu.Opening += (_, _) => uninstall.Enabled = Installation.ProductCode() is not null;
+        menu.Items.Add("Status", image: null, onClick: (_, _) => ShowStatus());
+        menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add(autostart);
+        menu.Items.Add(uninstall);
         menu.Items.Add("GitHub page", image: null, onClick: (_, _) => OpenProjectPage());
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add("Exit", image: null, onClick: (_, _) => Stop());
@@ -87,7 +100,7 @@ internal sealed class TrayContext : ApplicationContext
 
     private static void OpenProjectPage()
     {
-        using Process? browser = Process.Start(new ProcessStartInfo(ProjectUrl) { UseShellExecute = true });
+        using Process? browser = Process.Start(new ProcessStartInfo(Product.ProjectUrl) { UseShellExecute = true });
     }
 
     private static void SetAutostart(bool enabled)
@@ -100,6 +113,62 @@ internal sealed class TrayContext : ApplicationContext
         {
             Autostart.Disable();
         }
+    }
+
+    private static void Uninstall()
+    {
+        if (Installation.ProductCode() is string productCode)
+        {
+            // The installer closes this app before it removes the files.
+            Installation.StartUninstall(productCode);
+        }
+    }
+
+    /// <summary>Gives the installed .NET Framework 4 release, e.g. "4.8.1 (533325)".</summary>
+    private static (bool Ok, string Text) DotNetFramework()
+    {
+        using RegistryKey? key = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full");
+        int release = key?.GetValue("Release") is int value ? value : 0;
+        string name = release >= 533320 ? "4.8.1" : release >= 528040 ? "4.8" : "older than 4.8";
+        return (release >= 528040, $".NET Framework {name} (release {release})");
+    }
+
+    private void ShowStatus()
+    {
+        var lines = new List<(bool Ok, string Text)>();
+        lines.Add((_chroma.Status == "Chroma: ok" && _devicesOk, $"{_chroma.Status}. {_deviceResults}"));
+        string library = _source is SynapseCpuSource synapse ? synapse.ClientLibrary : "not loaded";
+        if (_source is null)
+        {
+            lines.Add((true, "CPU temperature: not used in the identify mode."));
+        }
+        else if (_lastReading is { } reading)
+        {
+            double age = (DateTime.UtcNow - _lastReadingUtc).TotalSeconds;
+            lines.Add((age < 5, string.Format(
+                CultureInfo.CurrentCulture,
+                "CPU temperature from Synapse: {0:F0} °C, {1:F1} s ago ({2}).",
+                reading.Celsius,
+                age,
+                library)));
+        }
+        else
+        {
+            lines.Add((false, $"CPU temperature from Synapse: {_temperatureError} ({library})."));
+        }
+        lines.Add(DotNetFramework());
+        lines.Add((true, "Start at logon: " + (Autostart.IsEnabled ? "on." : "off.")));
+        lines.Add((true, "Installed with the MSI: " + (Installation.ProductCode() is null ? "no." : "yes.")));
+
+        bool allOk = lines.All(line => line.Ok);
+        string text = $"Razer Chroma Heat Pad {Application.ProductVersion}\n\n"
+            + string.Join("\n", lines.Select(line => (line.Ok ? "OK      " : "ERROR  ") + line.Text))
+            + "\n\n" + (allOk ? "The app and all its runtime dependencies work." : "A runtime dependency does not work.");
+        MessageBox.Show(
+            text,
+            "Razer Chroma Heat Pad - Status",
+            MessageBoxButtons.OK,
+            allOk ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
     }
 
     private void Stop()
@@ -174,12 +243,16 @@ internal sealed class TrayContext : ApplicationContext
         try
         {
             reading = await source.ReadAsync(cancellationToken).ConfigureAwait(true);
+            _lastReading = reading;
+            _lastReadingUtc = DateTime.UtcNow;
             temperatureText = string.Format(
                 CultureInfo.CurrentCulture, "{0:F1} °C {1}", reading.Value.Celsius, ShortName(reading.Value.Sensor));
         }
         catch (Exception error) when (error is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
         {
             reading = null;
+            _lastReading = null;
+            _temperatureError = error.Message;
             temperatureText = "Temp: " + error.Message;
         }
 
@@ -201,14 +274,18 @@ internal sealed class TrayContext : ApplicationContext
             }
         }
         var results = new List<string>();
+        var allResults = new List<string>();
         foreach (KeyValuePair<ChromaDevice, uint[]> entry in frames)
         {
             string result = _chroma.Show(device: entry.Key, frame: entry.Value);
+            allResults.Add(result);
             if (!result.EndsWith(": ok", StringComparison.Ordinal))
             {
                 results.Add(result);
             }
         }
+        _devicesOk = results.Count == 0;
+        _deviceResults = string.Join(", ", allResults);
 
         string text = $"{temperatureText}\n{_chroma.Status}";
         SetText(results.Count == 0 ? text : $"{text}\n{string.Join(", ", results)}");

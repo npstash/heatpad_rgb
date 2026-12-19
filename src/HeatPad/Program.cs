@@ -47,7 +47,7 @@ internal static class Program
     {
         try
         {
-            return new ThermalZoneSource(zoneFilter: null);
+            return new SynapseCpuSource();
         }
         catch (InvalidOperationException error)
         {

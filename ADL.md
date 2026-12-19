@@ -25,3 +25,8 @@
 - 20261219-06 Nestor 318d9b9a5b76 Show a green three-armed star with curved arms on a black rounded square with an RGB outline as the app icon
 - 20261219-07 Nestor 318d9b9a5b76 Give the tray menu the items Start at logon, GitHub page and Exit
 - 20261219-08 Opus-5.5 318d9b9a5b76 Start the app at logon through the Run key of the user registry; the uninstaller removes the entry
+- 20261219-09 Nestor 1ef22a9857db Read the CPU temperature through the libraries of Razer Synapse, with no administrator rights
+- 20261219-10 Opus-5.5 1ef22a9857db Read the CPU temperature from RzSystemCommon of Synapse 4, which gets it from the Synapse hardware service through a named pipe
+- 20261219-11 Opus-5.5 1ef22a9857db Update the strip each 500 ms, the sample period of the Synapse hardware monitor
+- 20261219-12 Nestor 1ef22a9857db Give the tray menu the items Status, Start at logon, Uninstall, GitHub page and Exit, and the installer a Start menu entry
+- 20261219-13 Nestor 1ef22a9857db Show a status window that tells if the app and each runtime dependency work

@@ -46,9 +46,13 @@ Point at the icon to see the temperature and the Chroma state. Right-click the i
 
 | Item | Action |
 |---|---|
+| Status | Shows if the app and each runtime dependency work: Chroma SDK, Synapse CPU temperature, .NET Framework. |
 | Start at logon | Starts the app when you log on. The uninstaller removes this entry. |
+| Uninstall | Starts the uninstall of the MSI. Available only for an MSI installation. |
 | GitHub page | Opens this repository in the browser. |
 | Exit | Stops the app. Synapse controls the lighting again. |
+
+The Start menu entry **Razer Chroma Heat Pad** starts the app again after **Exit**, or when **Start at logon** is off.
 
 ## Settings
 
@@ -83,9 +87,15 @@ The temperature then goes from 50 °C to 110 °C and back in 20 seconds.
 
 ## Temperature source
 
-The app reads the ACPI thermal zones of Windows, through the performance counter
-`\Thermal Zone Information(*)\High Precision Temperature`, and uses the hottest zone.
-It needs no administrator rights and no other program.
+The app reads the CPU package temperature from the hardware monitor of Razer Synapse 4. It needs no administrator rights.
+
+- Synapse 4 downloads the client library `RzSystemCommon_v<version>.dll` into
+  `%LOCALAPPDATA%\Razer\RazerAppEngine\User Data\Apps\Common\RzDLLService`. The app loads the newest version.
+- The library gets the values through a named pipe from the hardware service of Synapse.
+- The service gives a new value each 500 ms, in whole degrees. Thus the strip updates each 500 ms.
+- After the start, the first value comes after approximately 5 seconds. Until then, the strip is blue.
+
+The ACPI thermal zones of Windows are not a usable source: on a Razer Blade 18, their values do not change with the CPU load.
 
 ## Build
 

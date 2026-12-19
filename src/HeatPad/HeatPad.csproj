@@ -23,6 +23,9 @@
     <Compile Include="../HeatPad.Core/*.cs" Link="Core/%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
+    <Reference Include="System.Runtime.Serialization" />
+  </ItemGroup>
+  <ItemGroup>
     <EmbeddedResource Include="$(HeatPadIcon)" LogicalName="HeatPad.ico" />
   </ItemGroup>
 </Project>
