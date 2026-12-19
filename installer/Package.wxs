@@ -15,6 +15,34 @@
     <MajorUpgrade DowngradeErrorMessage="A newer version of [ProductName] is installed." />
     <MediaTemplate EmbedCab="yes" />
 
+    <!--
+      Runtime dependencies. The installer stops with a message if one is missing.
+      The conditions start with "Installed": the uninstall works also without the dependencies.
+    -->
+    <Property Id="NETFX4RELEASE">
+      <RegistrySearch Root="HKLM" Key="SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full" Name="Release" Type="raw" Bitness="always64" />
+    </Property>
+    <Property Id="CHROMASDK">
+      <DirectorySearch Id="ChromaSdkFolder" Path="[System64Folder]" Depth="0">
+        <FileSearch Name="RzChromaSDK64.dll" />
+      </DirectorySearch>
+    </Property>
+    <Property Id="FRAMEVIEWSDK">
+      <DirectorySearch Id="FrameViewSdkFolder" Path="[System64Folder]" Depth="0">
+        <FileSearch Name="FvSDK_x64.dll" />
+      </DirectorySearch>
+    </Property>
+    <Property Id="SYNAPSEMONITOR">
+      <DirectorySearch Id="SynapseMonitorFolder" Path="[LocalAppDataFolder]Razer\RazerAppEngine\User Data\Apps\Common\RzDLLService" Depth="0" />
+    </Property>
+    <!-- A raw DWORD value is "#" and the decimal number. Release 528040 and later is .NET Framework 4.8. -->
+    <Launch Condition="Installed OR NETFX4RELEASE &gt;= &quot;#528040&quot;"
+            Message="Razer Chroma Heat Pad needs .NET Framework 4.8 or later. Install it with Windows Update, then run this installer again." />
+    <Launch Condition="Installed OR CHROMASDK"
+            Message="Razer Chroma Heat Pad needs the Razer Chroma SDK (RzChromaSDK64.dll). Install Razer Synapse with Chroma, then run this installer again." />
+    <Launch Condition="Installed OR FRAMEVIEWSDK OR SYNAPSEMONITOR"
+            Message="Razer Chroma Heat Pad needs a CPU temperature source: the NVIDIA FrameView SDK (install the NVIDIA App) or the hardware monitor of Razer Synapse 4. Install one of them, then run this installer again." />
+
     <Icon Id="AppIcon" SourceFile="$(var.IconPath)" />
     <Property Id="ARPPRODUCTICON" Value="AppIcon" />
     <Property Id="ARPURLINFOABOUT" Value="https://github.com/npstash/razer_chroma_heat_pad" />

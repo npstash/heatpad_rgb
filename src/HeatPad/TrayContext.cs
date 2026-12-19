@@ -154,7 +154,6 @@ internal sealed class TrayContext : ApplicationContext
         lines.Add(_enabled
             ? new StatusLine(Ok: _chroma.Status == "Chroma: ok" && _devicesOk, Text: $"{_chroma.Status}. {_deviceResults}")
             : new StatusLine(Ok: true, Text: "Off: Synapse controls the pad."));
-        string library = _source is SynapseCpuSource synapse ? synapse.ClientLibrary : "not loaded";
         if (_source is null)
         {
             lines.Add(new StatusLine(Ok: true, Text: "CPU temperature: not used in the identify mode."));
@@ -164,14 +163,14 @@ internal sealed class TrayContext : ApplicationContext
             double age = (DateTime.UtcNow - _lastReadingUtc).TotalSeconds;
             lines.Add(new StatusLine(Ok: age < 5, Text: string.Format(
                 CultureInfo.CurrentCulture,
-                "CPU temperature from Synapse: {0:F0} °C, {1:F1} s ago ({2}).",
+                "CPU temperature: {0:F0} °C, {1:F1} s ago ({2}).",
                 reading.Celsius,
                 age,
-                library)));
+                _source.Description)));
         }
         else
         {
-            lines.Add(new StatusLine(Ok: false, Text: $"CPU temperature from Synapse: {_temperatureError} ({library})."));
+            lines.Add(new StatusLine(Ok: false, Text: $"CPU temperature: {_temperatureError} ({_source.Description})."));
         }
         (bool dotNetOk, string dotNet) = DotNetFramework();
         lines.Add(new StatusLine(Ok: dotNetOk, Text: dotNet));
