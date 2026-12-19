@@ -35,3 +35,7 @@
 - 20261219-16 Opus-5.5 44285491df40 Start the app with On; the app does not keep the On state across restarts
 - 20261219-17 Opus-5.5 4218ad404abf Read the CPU package temperature from the NVIDIA FrameView SDK first, and from the Synapse hardware monitor if FrameView is not available
 - 20261219-18 Nestor 7d28cbab8ecf Make the installer stop when a runtime dependency is missing: .NET Framework 4.8, the Razer Chroma SDK, or both CPU temperature sources
+- 20261219-19 Nestor 90006e02733d Show the checkboxes Start now and Start at logon on the last page of the installer, both on by default
+- 20261219-20 Nestor 90006e02733d Stop the running app, repair, and upgrade within the same version with no question to the user
+- 20261219-21 Opus-5.5 90006e02733d Stop the running app through a named event before the installer changes files, and disable the Restart Manager
+- 20261219-22 Nestor 90006e02733d Do not sign the installer or the program

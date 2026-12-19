@@ -1,10 +1,46 @@
-# razer_chroma_heat_pad
+# Razer Chroma Heat Pad
 
-A Windows tray app that shows the laptop temperature on the LED strip of the Razer Laptop Cooling Pad.
-The app uses the native Razer Chroma SDK (`RzChromaSDK64.dll`) that Razer Synapse installs.
-It runs on .NET Framework 4.8, a part of Windows, and has no other dependencies.
+**See how hot your laptop runs, at a glance.** A free Windows tray app that shows the CPU temperature
+on the LED strip of the Razer Laptop Cooling Pad: green when cool, red when hot.
 
-## Colors
+[![Latest release](https://img.shields.io/github/v/release/npstash/razer_chroma_heat_pad?label=download)](https://github.com/npstash/razer_chroma_heat_pad/releases/latest)
+![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6)
+![No admin rights](https://img.shields.io/badge/admin%20rights-not%20needed-44D62C)
+
+<!-- Demo video or GIF: put the file into docs/media/ and enable the next line. -->
+<!-- ![The strip changes from green to red under CPU load](docs/media/demo.gif) -->
+
+## Features
+
+- **Live CPU temperature on the pad.** The strip updates 4 times a second.
+- **Easy to read.** At 60 °C or less the strip is green. From the middle, it turns yellow, orange and red.
+  At 100 °C the strip is all red.
+- **Small and light.** One 60 KB program. It uses the .NET Framework of Windows and needs no administrator rights.
+- **Tray icon.** Turn the strip on or off, start the app at logon, and see the status of all dependencies.
+- **Works with Razer Synapse.** When the app is off or closed, Synapse controls the lighting again.
+
+<!-- Screenshots: put the files into docs/media/ and enable the next lines. -->
+<!-- ![The tray menu](docs/media/tray-menu.png) -->
+<!-- ![The status window](docs/media/status.png) -->
+
+## Download and install
+
+1. Download `RazerChromaHeatPad-<version>.msi` from the [latest release](https://github.com/npstash/razer_chroma_heat_pad/releases/latest).
+2. Open the MSI and accept the license agreement. The installer needs no administrator rights.
+   Windows can show a SmartScreen warning, because the MSI has no signature. Select **More info > Run anyway**.
+3. On the last page, keep **Start now** and **Start at logon** selected.
+
+The installer checks the requirements below. If one is missing, it stops with a message and installs nothing.
+To remove the app, use **Settings > Apps > Installed apps**, or **Uninstall** in the tray menu.
+
+## Requirements
+
+- Windows 10 (version 1903 or later) or Windows 11, x64.
+- A Razer Laptop Cooling Pad, and Razer Synapse 4 with Chroma. In Synapse, enable Chroma Connect for the app.
+- A CPU temperature source: the NVIDIA App (it installs the NVIDIA FrameView SDK), or the hardware monitor of Razer Synapse 4.
+  See [Temperature source](#temperature-source).
+
+## How the colors work
 
 | Temperature | Strip |
 |---|---|
@@ -22,26 +58,6 @@ The change is continuous. The heat of an LED is `clamp(2t - d)`:
 - Heat 0 is green, 0.5 is yellow, 0.75 is orange, 1 is red.
 
 The update period is 250 ms. If the temperature source updates more slowly, the app uses the period of the source.
-
-## Requirements
-
-- Windows 10 (version 1903 and later) or Windows 11, x64.
-- Razer Synapse with the Chroma SDK. In Synapse, enable Chroma Connect for the app.
-- .NET Framework 4.8. Windows contains it.
-- A CPU temperature source: the NVIDIA FrameView SDK (the NVIDIA App installs it) or the hardware monitor of Razer Synapse 4.
-
-The installer checks these runtime dependencies. If one is missing, it stops with a message and installs nothing.
-
-## Install
-
-1. Download `RazerChromaHeatPad-<version>.msi` from the latest release on the
-   [Releases page](https://github.com/npstash/razer_chroma_heat_pad/releases).
-2. Open the MSI. Accept the license agreement. The installer needs no administrator rights.
-   It installs the app for the current user into `%LOCALAPPDATA%\Programs\RazerChromaHeatPad`, with a Start menu entry.
-   Windows can show a SmartScreen warning, because the MSI has no signature. Select **More info > Run anyway**.
-3. On the last page, keep **Start Razer Chroma Heat Pad** selected. An icon appears in the notification area.
-
-To remove the app, use **Settings > Apps > Installed apps**.
 
 ## Tray icon
 
@@ -124,6 +140,9 @@ see [release.yml](.github/workflows/release.yml).
 
 - Source code: see [LICENSE](LICENSE).
 - Installer and program: free to use, with no warranty. See [License.rtf](installer/License.rtf).
+
+Razer, Razer Chroma and Razer Synapse are trademarks of Razer Inc. NVIDIA and FrameView are trademarks of NVIDIA Corporation.
+This app is not a product of Razer Inc. or NVIDIA Corporation, and they do not support it.
 
 ## Structure
 
