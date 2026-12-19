@@ -49,3 +49,9 @@
 - 20261219-30 Nestor 1598247e52b8 Show a green four-armed star as the logo, also in the installer icon and the installer dialogs
 - 20261219-31 Nestor c0d00c54c4b9 Check at install time that the Razer Chroma SDK accepts a connection; run the checks in the helper DLL of the app, not in another binary
 - 20261219-32 Nestor 74bbee4cdfbc Remove the old name RazerChromaHeatPad completely: no cleanup of its Run value and no close of its exe
+- 20261219-33 Nestor c2ca69d33846 Make the app behave the same for an MSI and an MSIX installation: no code that checks the package type
+- 20261219-34 Nestor c2ca69d33846 Check the dependencies at each start of the app, not at install time; wait up to 60 s, then show the reason and close
+- 20261219-35 Nestor c2ca69d33846 Let the package make the logon start (MSI Run entry, MSIX startup task); the tray item opens Windows Settings > Apps > Startup
+- 20261219-36 Nestor c2ca69d33846 Let the tray item Uninstall open Windows Settings > Apps > Installed apps
+- 20261219-37 Nestor c2ca69d33846 Keep the MSI unsigned on GitHub; build an unsigned MSIX for a later Microsoft Store upload, and do not release it
+- 20261219-38 Nestor c2ca69d33846 License the source under an own noncommercial license based on PolyForm Noncommercial

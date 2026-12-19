@@ -25,12 +25,15 @@ Razer Laptop Cooling Pad: green when cool, red when hot.
 
 1. Download `HeatPadRGB-<version>.msi` from the [latest release](https://github.com/npstash/heatpad_rgb/releases/latest).
 2. Open the MSI and follow the steps. The installer needs no administrator rights.
-   Windows can show a SmartScreen warning, because the MSI has no signature. Select **More info > Run anyway**.
-3. On the last page, keep **Start now** and **Start at logon** selected.
+3. On the first page, keep **Start HeatPad RGB at logon** selected. On the last page, keep **Start now** selected.
 
-The installer checks the requirements below. If a requirement is missing, it stops with the reason and installs nothing.
+The MSI and the app have no digital signature. When you open the downloaded MSI, Windows SmartScreen shows a warning:
+select **More info > Run anyway**. If you do not want to install an unsigned package, build the app yourself.
 
-To remove the app, use **Settings > Apps > Installed apps**, or **Uninstall** in the tray menu.
+At each start, the app checks the requirements below. It waits up to 60 seconds for them, e.g. after the logon.
+If a requirement is still missing, it shows the reason and closes.
+
+To remove the app, use **Settings > Apps > Installed apps**, or **Uninstall...** in the tray menu.
 
 ## Requirements
 
@@ -66,8 +69,8 @@ Point at the icon to see the temperatures and the Chroma state. Right-click the 
 |---|---|
 | On | On: the strip shows the temperature. Off: Synapse controls the lighting of the pad. The app starts with On. |
 | Status | Shows if the app and each requirement work: Chroma, CPU and GPU temperature, .NET Framework. Also shows the version and a link to this page. |
-| Start at logon | Starts the app when you log on. |
-| Uninstall | Removes the app. |
+| Start at logon... | Opens **Settings > Apps > Startup**. There, switch **HeatPad RGB** on or off. |
+| Uninstall... | Opens **Settings > Apps > Installed apps**. There, remove **HeatPad RGB**. |
 | Exit | Stops the app. Synapse controls the lighting again. |
 
 The Start menu entry **HeatPad RGB** starts the app again after **Exit**, or when **Start at logon** is off.

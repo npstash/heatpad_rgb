@@ -1,0 +1,21 @@
+HeatPad RGB
+Copyright (c) 2026 Nestor Pawlowski. See the file LICENSE.
+
+Third-party parts. The file LICENSE does not apply to them; their own licenses apply.
+
+1. NVIDIA FrameView SDK
+   native/prebuilt/HeatPadFv.dll contains object code of FvSDK_x64.lib of the NVIDIA FrameView SDK.
+   Copyright (c) NVIDIA Corporation. The License Agreement for NVIDIA Software Development Kits and its
+   FrameView supplement apply to this part. That agreement does not permit to reverse engineer, decompile or
+   disassemble it. The NVIDIA App installs the FrameView SDK on the computer of the user.
+
+2. WiX Toolset
+   installer/HeatPadUI.wxs is a changed copy of the files WixUI_Minimal.wxs, WelcomeEulaDlg.wxs and
+   ExitDialog.wxs of WiX Toolset 5.
+   Copyright (c) .NET Foundation and contributors. The Microsoft Reciprocal License (MS-RL) applies to this
+   file: https://opensource.org/license/ms-rl
+
+Trademarks
+
+RAZER is the trademark or registered trademark of Razer Inc. NVIDIA is a trademark of NVIDIA Corporation.
+This app is not a product of Razer Inc. or NVIDIA Corporation, and they do not support it.

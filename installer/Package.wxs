@@ -2,6 +2,7 @@
 <!--
   The installer of the app, for WiX Toolset 5. It installs for the current user only: no administrator rights.
   Variables: Version, ExePath, FrameViewHelperPath, IconPath, DialogBmpPath, BannerBmpPath.
+  The installer checks no dependencies: the app checks them at each start.
 -->
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
      xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui"
@@ -26,38 +27,6 @@
                  Condition="Installed AND NOT REMOVE AND NOT PATCH" />
     <MediaTemplate EmbedCab="yes" />
 
-    <!--
-      Runtime dependencies. The installer stops with a message if one is missing.
-      The conditions start with "Installed": the uninstall works also without the dependencies.
-    -->
-    <Property Id="NETFX4RELEASE">
-      <RegistrySearch Root="HKLM" Key="SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full" Name="Release" Type="raw" Bitness="always64" />
-    </Property>
-    <!-- CheckCpuSource reads a CPU temperature through the NVIDIA FrameView SDK. It sets HEATPADCPUSOURCE if this works,
-         else HEATPADCHECKMESSAGE with the reason. -->
-    <Property Id="HEATPADCPUSOURCE" Secure="yes" />
-    <Property Id="HEATPADCHECKMESSAGE" Value="HeatPad RGB cannot check the CPU temperature source." Secure="yes" />
-    <Binary Id="HeatPadFvBinary" SourceFile="$(var.FrameViewHelperPath)" />
-    <CustomAction Id="CheckCpuSource" BinaryRef="HeatPadFvBinary" DllEntry="CheckCpuSource" Execute="immediate" Return="ignore" />
-    <!-- CheckChroma connects to the Razer Chroma SDK and disconnects at once. It sets HEATPADCHROMA if this works,
-         else HEATPADCHROMAMESSAGE with the reason. -->
-    <Property Id="HEATPADCHROMA" Secure="yes" />
-    <Property Id="HEATPADCHROMAMESSAGE" Value="HeatPad RGB cannot check the Razer Chroma SDK." Secure="yes" />
-    <CustomAction Id="CheckChroma" BinaryRef="HeatPadFvBinary" DllEntry="CheckChroma" Execute="immediate" Return="ignore" />
-    <InstallUISequence>
-      <Custom Action="CheckChroma" Before="LaunchConditions" Condition="NOT Installed AND NOT HEATPADCHROMA" />
-      <Custom Action="CheckCpuSource" After="CheckChroma" Condition="NOT Installed AND NOT HEATPADCPUSOURCE" />
-    </InstallUISequence>
-    <InstallExecuteSequence>
-      <Custom Action="CheckChroma" Before="LaunchConditions" Condition="NOT Installed AND NOT HEATPADCHROMA" />
-      <Custom Action="CheckCpuSource" After="CheckChroma" Condition="NOT Installed AND NOT HEATPADCPUSOURCE" />
-    </InstallExecuteSequence>
-    <!-- A raw DWORD value is "#" and the decimal number. Release 528040 and later is .NET Framework 4.8. -->
-    <Launch Condition="Installed OR NETFX4RELEASE &gt;= &quot;#528040&quot;"
-            Message="HeatPad RGB needs .NET Framework 4.8 or later. Install it with Windows Update, then run this installer again." />
-    <Launch Condition="Installed OR HEATPADCHROMA" Message="[HEATPADCHROMAMESSAGE]" />
-    <Launch Condition="Installed OR HEATPADCPUSOURCE" Message="[HEATPADCHECKMESSAGE]" />
-
     <Icon Id="AppIcon" SourceFile="$(var.IconPath)" />
     <Property Id="ARPPRODUCTICON" Value="AppIcon" />
     <Property Id="ARPURLINFOABOUT" Value="https://github.com/npstash/heatpad_rgb" />
@@ -67,13 +36,12 @@
     <WixVariable Id="WixUIBannerBmp" Value="$(var.BannerBmpPath)" />
     <UIRef Id="HeatPadUI" />
 
-    <!-- The last page: start the app now, and start it at logon. Both are on by default. -->
+    <!-- First page: start the app at logon (the Run entry below). Last page: start the app now. Both are on by default.
+         A silent install takes AUTOSTART from the command line, e.g. AUTOSTART=0. -->
+    <Property Id="AUTOSTART" Value="1" Secure="yes" />
     <Property Id="LAUNCHAPP" Value="1" />
-    <Property Id="AUTOSTART" Value="1" />
     <Property Id="WixShellExecTarget" Value="[#MainExe]" />
     <CustomAction Id="LaunchApplication" DllEntry="WixShellExec" Impersonate="yes" BinaryRef="Wix4UtilCA_$(sys.BUILDARCHSHORT)" />
-    <CustomAction Id="EnableAutostart" FileRef="MainExe" ExeCommand="--enable-autostart" Execute="immediate" Impersonate="yes" Return="ignore" />
-    <CustomAction Id="DisableAutostart" FileRef="MainExe" ExeCommand="--remove-autostart" Execute="immediate" Impersonate="yes" Return="ignore" />
 
     <!-- Before the files change, the running app stops itself. The util CloseApplication is the fallback. -->
     <Property Id="EXISTINGAPP">
@@ -87,14 +55,8 @@
       <Custom Action="StopRunningApp" Before="ExecuteAction" Condition="EXISTINGAPP" />
     </InstallUISequence>
 
-    <!-- At uninstall, remove the "Start at logon" entry that the app can write. -->
-    <CustomAction Id="RemoveAutostart" FileRef="MainExe" ExeCommand="--remove-autostart"
-                  Execute="deferred" Impersonate="yes" Return="ignore" />
     <InstallExecuteSequence>
       <Custom Action="StopRunningApp" Before="InstallValidate" Condition="EXISTINGAPP" />
-      <Custom Action="RemoveAutostart" Before="RemoveFiles" Condition='REMOVE~="ALL" AND NOT UPGRADINGPRODUCTCODE' />
-      <!-- An install with no full UI (e.g. msiexec /qn) applies AUTOSTART here. -->
-      <Custom Action="EnableAutostart" After="InstallFinalize" Condition='UILevel &lt; 5 AND AUTOSTART = 1 AND NOT (REMOVE~="ALL")' />
     </InstallExecuteSequence>
 
     <StandardDirectory Id="LocalAppDataFolder">
@@ -111,6 +73,11 @@
         <RegistryValue Root="HKCU" Key="Software\HeatPadRGB" Name="Installed" Type="integer" Value="1" KeyPath="yes" />
         <RemoveFolder Id="RemoveInstallFolder" On="uninstall" />
         <RemoveFolder Id="RemoveLocalProgramsFolder" Directory="LocalProgramsFolder" On="uninstall" />
+      </Component>
+      <!-- Start at logon. Windows Settings > Apps > Startup switches it on and off. -->
+      <Component Id="Autostart" Directory="INSTALLFOLDER" Guid="{6D3E1A57-2C94-4B8E-9F71-3A0C5B8E2D14}" Condition="AUTOSTART = 1">
+        <RegistryValue Root="HKCU" Key="Software\Microsoft\Windows\CurrentVersion\Run" Name="HeatPadRGB" Type="string"
+                       Value="&quot;[#MainExe]&quot;" KeyPath="yes" />
       </Component>
       <Component Id="StartMenuShortcut" Directory="ProgramMenuFolder" Guid="{A91F0E06-F4B7-4279-B2A0-750E3AB4044A}">
         <Shortcut Id="StartMenuShortcut" Name="HeatPad RGB" Target="[#MainExe]"

@@ -24,8 +24,16 @@ internal sealed class TrayContext : ApplicationContext
         (ChromaDevice.Keyboard, new Rgb(R: 255, G: 0, B: 255), "magenta"),
     ];
 
+    // The start-up check waits this long for Razer Synapse and the NVIDIA App, e.g. right after the logon.
+    private static readonly TimeSpan StartupWait = TimeSpan.FromSeconds(60);
+    private static readonly TimeSpan StartupRetry = TimeSpan.FromSeconds(2);
+
+    private const string StartupSettingsUri = "ms-settings:startupapps";
+    private const string InstalledAppsUri = "ms-settings:appsfeatures";
+
     private readonly HeatPadSettings _settings;
-    private readonly ITemperatureSource? _source;
+    private readonly Func<ITemperatureSource>? _createSource;
+    private ITemperatureSource? _source;
     private readonly DateTime _startUtc = DateTime.UtcNow;
     private readonly ChromaOutput _chroma = new();
     private readonly NotifyIcon _icon;
@@ -45,24 +53,19 @@ internal sealed class TrayContext : ApplicationContext
     private StatusWindow? _statusWindow;
 
     /// <param name="settings">The settings.</param>
-    /// <param name="source">The temperature source. Null starts the identify mode.</param>
-    public TrayContext(HeatPadSettings settings, ITemperatureSource? source)
+    /// <param name="createSource">Makes the temperature source. Null starts the identify mode.</param>
+    public TrayContext(HeatPadSettings settings, Func<ITemperatureSource>? createSource)
     {
         _settings = settings;
-        _source = source;
-        var autostart = new ToolStripMenuItem("Start at logon") { CheckOnClick = true, Checked = Autostart.IsEnabled };
-        autostart.CheckedChanged += (_, _) => SetAutostart(autostart.Checked);
-        var uninstall = new ToolStripMenuItem("Uninstall");
-        uninstall.Click += (_, _) => Uninstall();
+        _createSource = createSource;
         var enabled = new ToolStripMenuItem("On") { CheckOnClick = true, Checked = true };
         enabled.CheckedChanged += (_, _) => SetEnabled(enabled.Checked);
         var menu = new ContextMenuStrip();
-        menu.Opening += (_, _) => uninstall.Enabled = Installation.ProductCode() is not null;
         menu.Items.Add(enabled);
         menu.Items.Add("Status", image: null, onClick: (_, _) => ShowStatus());
         menu.Items.Add(new ToolStripSeparator());
-        menu.Items.Add(autostart);
-        menu.Items.Add(uninstall);
+        menu.Items.Add("Start at logon...", image: null, onClick: (_, _) => OpenUri(StartupSettingsUri));
+        menu.Items.Add("Uninstall...", image: null, onClick: (_, _) => OpenUri(InstalledAppsUri));
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add("Exit", image: null, onClick: (_, _) => Stop());
         _trayIcon = LoadIcon(SystemInformation.SmallIconSize);
@@ -75,7 +78,7 @@ internal sealed class TrayContext : ApplicationContext
         };
         // An exception on the UI thread shows in the tooltip, not in an error dialog.
         Application.ThreadException += OnThreadException;
-        Start();
+        _ = StartAsync();
     }
 
     protected override void Dispose(bool disposing)
@@ -110,25 +113,80 @@ internal sealed class TrayContext : ApplicationContext
         return new Icon(stream, size);
     }
 
-    private static void SetAutostart(bool enabled)
+    /// <summary>Opens a page of the Windows Settings.</summary>
+    private static void OpenUri(string uri)
     {
-        if (enabled)
-        {
-            Autostart.Enable();
-        }
-        else
-        {
-            Autostart.Disable();
-        }
+        using Process? settings = Process.Start(new ProcessStartInfo(uri) { UseShellExecute = true });
     }
 
-    private static void Uninstall()
+    /// <summary>
+    /// Checks that the Razer Chroma SDK and the temperature source work, then starts the update loop.
+    /// Waits up to StartupWait for them. If a check still fails, shows the reason and stops the app.
+    /// </summary>
+    private async Task StartAsync()
     {
-        if (Installation.ProductCode() is string productCode)
+        DateTime deadline = DateTime.UtcNow + StartupWait;
+        string reason = "";
+        while (!_stop.IsCancellationRequested)
         {
-            // The installer closes this app before it removes the files.
-            Installation.StartUninstall(productCode);
+            if (CheckDependencies(out reason))
+            {
+                Start();
+                return;
+            }
+            if (DateTime.UtcNow >= deadline)
+            {
+                break;
+            }
+            SetText(reason.StartsWith("The Razer", StringComparison.Ordinal) || reason.StartsWith("The Chroma", StringComparison.Ordinal)
+                ? "Waiting for Razer Synapse..."
+                : "Waiting for the NVIDIA App...");
+            try
+            {
+                await Task.Delay(StartupRetry, _stop.Token).ConfigureAwait(true);
+            }
+            catch (OperationCanceledException)
+            {
+                return;
+            }
         }
+        if (_stop.IsCancellationRequested)
+        {
+            return;
+        }
+        MessageBox.Show(reason, "HeatPad RGB", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        Stop();
+    }
+
+    /// <summary>Gives true if Chroma accepts a connection and the source gives a CPU temperature.</summary>
+    private bool CheckDependencies(out string reason)
+    {
+        if (!_chroma.TryConnect(out reason))
+        {
+            return false;
+        }
+        if (_createSource is null)
+        {
+            return true;
+        }
+        try
+        {
+            _source ??= _createSource();
+            if (_source.ReadAsync(_stop.Token).Result.CpuCelsius is not null)
+            {
+                return true;
+            }
+            reason = "The NVIDIA FrameView SDK gives no CPU temperature. Update the NVIDIA App.";
+        }
+        catch (InvalidOperationException error)
+        {
+            reason = error.Message;
+        }
+        catch (AggregateException error) when (error.InnerException is InvalidOperationException inner)
+        {
+            reason = _source is FrameViewSource ? "The NVIDIA FrameView SDK gives no CPU temperature. Update the NVIDIA App." : inner.Message;
+        }
+        return false;
     }
 
     /// <summary>Gives the installed .NET Framework 4 release, e.g. "4.8.1 (533325)".</summary>
@@ -180,8 +238,6 @@ internal sealed class TrayContext : ApplicationContext
         }
         (bool dotNetOk, string dotNet) = DotNetFramework();
         lines.Add(new StatusLine(Ok: dotNetOk, Text: dotNet));
-        lines.Add(new StatusLine(Ok: true, Text: "Start at logon: " + (Autostart.IsEnabled ? "on." : "off.")));
-        lines.Add(new StatusLine(Ok: true, Text: "Installed with the MSI: " + (Installation.ProductCode() is null ? "no." : "yes.")));
 
         using Icon appIcon = LoadIcon(new Size(64, 64));
         _statusWindow = new StatusWindow(lines: lines, appIcon: appIcon);

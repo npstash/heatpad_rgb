@@ -36,6 +36,7 @@ jobs:
             .local_assets/icon/heatpad.ico
             .local_assets/icon/dialog.bmp
             .local_assets/icon/banner.bmp
+            .local_assets/icon/store/*.png
 
   msi:
     needs: exe
@@ -65,6 +66,21 @@ jobs:
             -d Version=${{ needs.exe.outputs.version }} -d ExePath=$($exe.FullName) -d FrameViewHelperPath=$($fv.FullName) -d IconPath=$($ico.FullName) -d DialogBmpPath=$($dialog.FullName) -d BannerBmpPath=$($banner.FullName) `
             -o ../HeatPadRGB-${{ needs.exe.outputs.version }}.msi
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Build the MSIX for the Microsoft Store (unsigned, not released)
+        shell: pwsh
+        run: |
+          $makeappx = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\makeappx.exe" | Sort-Object FullName | Select-Object -Last 1
+          $layout = New-Item -ItemType Directory -Path msix-layout -Force
+          New-Item -ItemType Directory -Path "$layout/Assets" -Force | Out-Null
+          Get-ChildItem -Path build -Recurse -Include HeatPadRGB.exe, HeatPadFv.dll | Copy-Item -Destination $layout
+          Get-ChildItem -Path build -Recurse -Filter *Logo.png | Copy-Item -Destination "$layout/Assets"
+          (Get-Content store/AppxManifest.xml -Raw).Replace('VERSION', '${{ needs.exe.outputs.version }}') | Set-Content "$layout/AppxManifest.xml" -Encoding utf8
+          & $makeappx.FullName pack /d $layout /p "HeatPadRGB-${{ needs.exe.outputs.version }}-store.msix" /o
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: msix
+          path: HeatPadRGB-${{ needs.exe.outputs.version }}-store.msix
       - uses: actions/upload-artifact@v4
         with:
           name: msi

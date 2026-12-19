@@ -5,7 +5,9 @@ The icon: a green four-armed star with curved arms on a black rounded square,
 with a blurred outline in repeating RGB colors.
 The script also draws the two bitmaps of the installer dialogs.
 
-Usage: make_icon.py OUTPUT.ico [PREVIEW.png] [DIALOG.bmp BANNER.bmp]
+Usage: make_icon.py OUTPUT.ico [PREVIEW.png] [DIALOG.bmp BANNER.bmp] [STORE_FOLDER]
+
+STORE_FOLDER receives the logos of the MSIX package: Square44x44Logo.png, Square150x150Logo.png and StoreLogo.png.
 """
 import math
 import os
@@ -194,6 +196,11 @@ def main() -> None:
             f.write(dialog)
         with open(sys.argv[4], "wb") as f:
             f.write(banner)
+    if len(sys.argv) > 5:
+        os.makedirs(sys.argv[5], exist_ok=True)
+        for name, size in (("Square44x44Logo.png", 44), ("Square150x150Logo.png", 150), ("StoreLogo.png", 50)):
+            with open(os.path.join(sys.argv[5], name), "wb") as f:
+                f.write(png(size, render(size)))
 
 
 if __name__ == "__main__":

@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   The dialogs of the installer. A copy of WixUI_Minimal of WiX Toolset 5 (Microsoft Reciprocal License),
-  with an own last page: it has the checkboxes "Start the app now" and "Start the app at logon".
+  with an own first page (license and the checkbox "Start the app at logon") and an own last page
+  (the checkbox "Start the app now").
   A second run of the installed MSI shows no maintenance dialogs: it repairs.
 -->
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
@@ -20,15 +21,44 @@
       <DialogRef Id="ProgressDlg" />
       <DialogRef Id="ResumeDlg" />
       <DialogRef Id="UserExit" />
-      <DialogRef Id="WelcomeEulaDlg" />
 
-      <Publish Dialog="WelcomeEulaDlg" Control="Print" Event="DoAction" Value="WixUIPrintEula_X64" />
+      <Publish Dialog="HeatPadWelcomeDlg" Control="Print" Event="DoAction" Value="WixUIPrintEula_X64" />
+
+        <Dialog Id="HeatPadWelcomeDlg" Width="370" Height="270" Title="!(loc.WelcomeEulaDlg_Title)">
+            <Control Id="Bitmap" Type="Bitmap" X="0" Y="0" Width="370" Height="234" TabSkip="no" Text="!(loc.WelcomeEulaDlgBitmap)" />
+            <Control Id="Title" Type="Text" X="130" Y="6" Width="225" Height="30" Transparent="yes" NoPrefix="yes" Text="!(loc.WelcomeEulaDlgTitle)" />
+            <Control Id="BottomLine" Type="Line" X="0" Y="234" Width="370" Height="0" />
+            <Control Id="AutostartCheckBox" Type="CheckBox" X="130" Y="188" Width="226" Height="17" CheckBoxValue="1" Property="AUTOSTART" Text="Start HeatPad RGB at logon" />
+            <Control Id="LicenseAcceptedCheckBox" Type="CheckBox" X="130" Y="207" Width="226" Height="18" CheckBoxValue="1" Property="LicenseAccepted" Text="!(loc.WelcomeEulaDlgLicenseAcceptedCheckBox)" />
+            <Control Id="Print" Type="PushButton" X="88" Y="243" Width="56" Height="17" Text="!(loc.WixUIPrint)" />
+            <Control Id="Back" Type="PushButton" X="156" Y="243" Width="56" Height="17" Disabled="yes" Text="!(loc.WixUIBack)" />
+            <Control Id="Install" Type="PushButton" ElevationShield="yes" X="212" Y="243" Width="80" Height="17" Default="yes" Text="!(loc.WelcomeEulaDlgInstall)" Hidden="yes" DisableCondition="LicenseAccepted &lt;&gt; &quot;1&quot;" EnableCondition="LicenseAccepted = &quot;1&quot;" ShowCondition="ALLUSERS">
+                <Publish Event="SpawnWaitDialog" Value="WaitForCostingDlg" Condition="!(wix.WixUICostingPopupOptOut) OR CostingComplete = 1" />
+                <Publish Event="EndDialog" Value="Return" Condition="OutOfDiskSpace &lt;&gt; 1" />
+                <Publish Event="SpawnDialog" Value="OutOfRbDiskDlg" Condition="OutOfDiskSpace = 1 AND OutOfNoRbDiskSpace = 0 AND (PROMPTROLLBACKCOST=&quot;P&quot; OR NOT PROMPTROLLBACKCOST)" />
+                <Publish Event="EndDialog" Value="Return" Condition="OutOfDiskSpace = 1 AND OutOfNoRbDiskSpace = 0 AND PROMPTROLLBACKCOST=&quot;D&quot;" />
+                <Publish Event="EnableRollback" Value="False" Condition="OutOfDiskSpace = 1 AND OutOfNoRbDiskSpace = 0 AND PROMPTROLLBACKCOST=&quot;D&quot;" />
+                <Publish Event="SpawnDialog" Value="OutOfDiskDlg" Condition="(OutOfDiskSpace = 1 AND OutOfNoRbDiskSpace = 1) OR (OutOfDiskSpace = 1 AND PROMPTROLLBACKCOST=&quot;F&quot;)" />
+            </Control>
+            <Control Id="InstallNoShield" Type="PushButton" ElevationShield="no" X="212" Y="243" Width="80" Height="17" Default="yes" Text="!(loc.WelcomeEulaDlgInstall)" Hidden="yes" DisableCondition="LicenseAccepted &lt;&gt; &quot;1&quot;" EnableCondition="LicenseAccepted = &quot;1&quot;" ShowCondition="NOT ALLUSERS">
+                <Publish Event="SpawnWaitDialog" Value="WaitForCostingDlg" Condition="!(wix.WixUICostingPopupOptOut) OR CostingComplete = 1" />
+                <Publish Event="EndDialog" Value="Return" Condition="OutOfDiskSpace &lt;&gt; 1" />
+                <Publish Event="SpawnDialog" Value="OutOfRbDiskDlg" Condition="OutOfDiskSpace = 1 AND OutOfNoRbDiskSpace = 0 AND (PROMPTROLLBACKCOST=&quot;P&quot; OR NOT PROMPTROLLBACKCOST)" />
+                <Publish Event="EndDialog" Value="Return" Condition="OutOfDiskSpace = 1 AND OutOfNoRbDiskSpace = 0 AND PROMPTROLLBACKCOST=&quot;D&quot;" />
+                <Publish Event="EnableRollback" Value="False" Condition="OutOfDiskSpace = 1 AND OutOfNoRbDiskSpace = 0 AND PROMPTROLLBACKCOST=&quot;D&quot;" />
+                <Publish Event="SpawnDialog" Value="OutOfDiskDlg" Condition="(OutOfDiskSpace = 1 AND OutOfNoRbDiskSpace = 1) OR (OutOfDiskSpace = 1 AND PROMPTROLLBACKCOST=&quot;F&quot;)" />
+            </Control>
+            <Control Id="Cancel" Type="PushButton" X="304" Y="243" Width="56" Height="17" Cancel="yes" Text="!(loc.WixUICancel)">
+                <Publish Event="SpawnDialog" Value="CancelDlg" />
+            </Control>
+            <Control Id="LicenseText" Type="ScrollableText" X="130" Y="36" Width="226" Height="146" Sunken="yes" TabSkip="no">
+                <Text SourceFile="!(wix.WixUILicenseRtf)" />
+            </Control>
+        </Dialog>
 
       <Dialog Id="HeatPadExitDlg" Width="370" Height="270" Title="!(loc.ExitDialog_Title)">
         <Control Id="Finish" Type="PushButton" X="236" Y="243" Width="56" Height="17" Default="yes" Cancel="yes" Text="!(loc.WixUIFinish)">
           <Publish Event="DoAction" Value="LaunchApplication" Condition='LAUNCHAPP = 1 AND NOT (REMOVE~="ALL")' Order="1" />
-          <Publish Event="DoAction" Value="EnableAutostart" Condition='AUTOSTART = 1 AND NOT (REMOVE~="ALL")' Order="2" />
-          <Publish Event="DoAction" Value="DisableAutostart" Condition='AUTOSTART &lt;&gt; 1 AND NOT (REMOVE~="ALL")' Order="3" />
           <Publish Event="EndDialog" Value="Return" Order="999" />
         </Control>
         <Control Id="Cancel" Type="PushButton" X="304" Y="243" Width="56" Height="17" Disabled="yes" Text="!(loc.WixUICancel)" />
@@ -39,11 +69,10 @@
         <Control Id="Title" Type="Text" X="135" Y="20" Width="220" Height="60" Transparent="yes" NoPrefix="yes" Text="!(loc.ExitDialogTitle)" />
         <Control Id="LaunchCheckBox" Type="CheckBox" X="135" Y="170" Width="220" Height="17" Property="LAUNCHAPP" CheckBoxValue="1"
                  Text="Start HeatPad RGB now" Hidden="yes" ShowCondition='NOT (REMOVE~="ALL")' />
-        <Control Id="AutostartCheckBox" Type="CheckBox" X="135" Y="192" Width="220" Height="17" Property="AUTOSTART" CheckBoxValue="1"
-                 Text="Start HeatPad RGB at logon" Hidden="yes" ShowCondition='NOT (REMOVE~="ALL")' />
       </Dialog>
 
       <InstallUISequence>
+        <Show Dialog="HeatPadWelcomeDlg" Before="ProgressDlg" Condition="NOT Installed" />
         <Show Dialog="HeatPadExitDlg" OnExit="success" />
       </InstallUISequence>
       <AdminUISequence>

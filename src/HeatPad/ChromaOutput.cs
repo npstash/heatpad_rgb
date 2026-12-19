@@ -49,6 +49,39 @@ internal sealed unsafe class ChromaOutput : IDisposable
 
     public void Dispose() => Disconnect();
 
+    /// <summary>Connects to the Chroma SDK now. Gives false and the reason for the user if this fails.</summary>
+    public bool TryConnect(out string reason)
+    {
+        reason = "";
+        if (_initialized)
+        {
+            return true;
+        }
+        int result;
+        try
+        {
+            result = InitWithAppInfo();
+        }
+        catch (DllNotFoundException)
+        {
+            reason = "The Razer Chroma SDK is not installed. Install Razer Synapse with Chroma.";
+            return false;
+        }
+        if (result == ChromaNative.ServiceNotActive)
+        {
+            reason = "The Chroma service of Razer Synapse is not running. Start Razer Synapse.";
+            return false;
+        }
+        if (result != ChromaNative.Success)
+        {
+            reason = $"The Razer Chroma SDK does not start (result {result}). Restart or update Razer Synapse.";
+            return false;
+        }
+        _initialized = true;
+        Status = "Chroma: ok";
+        return true;
+    }
+
     /// <summary>Gives the lighting back to Synapse. The next Show connects again.</summary>
     public void Release()
     {

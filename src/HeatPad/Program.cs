@@ -9,9 +9,7 @@ internal static class Program
     private const string DemoArgument = "--demo";
     private const string IdentifyArgument = "--identify";
 
-    // The installer calls the exe with these arguments.
-    private const string EnableAutostartArgument = "--enable-autostart";
-    private const string RemoveAutostartArgument = "--remove-autostart";
+    // The installer calls the exe with this argument before it changes the files.
     private const string ExitArgument = "--exit";
 
     // The time that --exit waits for the running instance to stop.
@@ -20,16 +18,6 @@ internal static class Program
     [STAThread]
     private static int Main(string[] args)
     {
-        if (args.Contains(EnableAutostartArgument))
-        {
-            Autostart.Enable();
-            return 0;
-        }
-        if (args.Contains(RemoveAutostartArgument))
-        {
-            Autostart.Disable();
-            return 0;
-        }
         if (args.Contains(ExitArgument))
         {
             StopRunningInstance();
@@ -47,15 +35,16 @@ internal static class Program
         }
 
         var settings = new HeatPadSettings();
-        ITemperatureSource? source = args.Contains(IdentifyArgument) ? null
+        // Null: the identify mode, which uses no temperature.
+        Func<ITemperatureSource>? createSource = args.Contains(IdentifyArgument) ? null
             : args.Contains(DemoArgument)
-                ? new DemoSource(lowCelsius: settings.Cpu.CoolCelsius - 10, highCelsius: settings.Cpu.HotCelsius + 10)
-                : CreateSource();
+                ? () => new DemoSource(lowCelsius: settings.Cpu.CoolCelsius - 10, highCelsius: settings.Cpu.HotCelsius + 10)
+                : () => new FrameViewSource();
 
         // The update loop continues on the UI thread.
         var uiContext = new WindowsFormsSynchronizationContext();
         SynchronizationContext.SetSynchronizationContext(uiContext);
-        using var context = new TrayContext(settings: settings, source: source);
+        using var context = new TrayContext(settings: settings, createSource: createSource);
 
         // The installer stops the app through this event before it changes the files.
         using var exitEvent = new EventWaitHandle(initialState: false, mode: EventResetMode.AutoReset, name: ExitEventName);
@@ -92,19 +81,6 @@ internal static class Program
         catch (AbandonedMutexException)
         {
             // The instance stopped without a release of the mutex: it has stopped.
-        }
-    }
-
-    /// <summary>Gives the NVIDIA FrameView SDK as the source: it samples each 100 ms.</summary>
-    private static ITemperatureSource CreateSource()
-    {
-        try
-        {
-            return new FrameViewSource();
-        }
-        catch (InvalidOperationException error)
-        {
-            return new FailedSource(error.Message);
         }
     }
 }

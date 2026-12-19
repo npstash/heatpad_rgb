@@ -29,8 +29,8 @@ internal sealed class FrameViewSource : ITemperatureSource
         {
             NativeMethods.HeatPadFv_Close();
             throw new InvalidOperationException(status == 0x06
-                ? "The NVIDIA FrameView SDK is not installed."
-                : $"The NVIDIA FrameView SDK cannot start: status 0x{status:X}.");
+                ? "The NVIDIA FrameView SDK is not installed. Install the NVIDIA App."
+                : $"The NVIDIA FrameView SDK does not start (status 0x{status:X}). Restart the service \"NVIDIA FrameView SDK service\" or update the NVIDIA App.");
         }
     }
 

@@ -17,7 +17,7 @@
     <ApplicationIcon>$(HeatPadIcon)</ApplicationIcon>
   </PropertyGroup>
   <Target Name="MakeIcon" BeforeTargets="PrepareForBuild" Inputs="$(MSBuildThisFileDirectory)../../assets/make_icon.py" Outputs="$(HeatPadIcon)">
-    <Exec Command="python3 &quot;$(MSBuildThisFileDirectory)../../assets/make_icon.py&quot; &quot;$(HeatPadIcon)&quot; &quot;$(HeatPadIconFolder)/preview.png&quot; &quot;$(HeatPadIconFolder)/dialog.bmp&quot; &quot;$(HeatPadIconFolder)/banner.bmp&quot;" />
+    <Exec Command="python3 &quot;$(MSBuildThisFileDirectory)../../assets/make_icon.py&quot; &quot;$(HeatPadIcon)&quot; &quot;$(HeatPadIconFolder)/preview.png&quot; &quot;$(HeatPadIconFolder)/dialog.bmp&quot; &quot;$(HeatPadIconFolder)/banner.bmp&quot; &quot;$(HeatPadIconFolder)/store&quot;" />
   </Target>
   <ItemGroup>
     <!-- The core sources compile into the exe: the app is one file. -->

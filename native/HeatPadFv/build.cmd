@@ -11,5 +11,5 @@ call "%VS%\VC\Auxiliary\Build\vcvars64.bat" >nul || exit /b 1
 set "OUT=%~1"
 if "%OUT%"=="" set "OUT=%~dp0..\prebuilt"
 cd /d "%TEMP%" || exit /b 1
-cl /nologo /O2 /MT /LD /EHsc /W4 /WX /I "%SDK%" "%~dp0HeatPadFv.cpp" /Fo"%TEMP%\HeatPadFv.obj" /link "%SDK%\FvSDK_x64.lib" wintrust.lib crypt32.lib setupapi.lib advapi32.lib msi.lib version.lib /OUT:"%OUT%\HeatPadFv.dll" /IMPLIB:"%TEMP%\HeatPadFv.lib" || exit /b 1
+cl /nologo /O2 /MT /LD /EHsc /W4 /WX /I "%SDK%" "%~dp0HeatPadFv.cpp" /Fo"%TEMP%\HeatPadFv.obj" /link "%SDK%\FvSDK_x64.lib" wintrust.lib crypt32.lib setupapi.lib advapi32.lib /OUT:"%OUT%\HeatPadFv.dll" /IMPLIB:"%TEMP%\HeatPadFv.lib" || exit /b 1
 echo Built "%OUT%\HeatPadFv.dll"

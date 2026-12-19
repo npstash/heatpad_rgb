@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The manifest of the MSIX package for the Microsoft Store. CI replaces VERSION with the app version.
+  The Store gives the final values of Identity Name and Publisher: replace the placeholders at the first upload.
+-->
+<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+         xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+         xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+         xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+         IgnorableNamespaces="uap desktop rescap">
+  <Identity Name="HeatPadRGB" Publisher="CN=HeatPadRGB" Version="VERSION.0" ProcessorArchitecture="x64" />
+  <Properties>
+    <DisplayName>HeatPad RGB</DisplayName>
+    <PublisherDisplayName>Nestor Pawlowski</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+  </Properties>
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.18362.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+  <Resources>
+    <Resource Language="en-us" />
+  </Resources>
+  <Applications>
+    <Application Id="HeatPadRGB" Executable="HeatPadRGB.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements DisplayName="HeatPad RGB"
+                          Description="A heat RGB effect for Razer Chroma and the Razer Laptop Cooling Pad."
+                          BackgroundColor="transparent"
+                          Square150x150Logo="Assets\Square150x150Logo.png"
+                          Square44x44Logo="Assets\Square44x44Logo.png" />
+      <Extensions>
+        <!-- Start at logon. Windows Settings > Apps > Startup switches it on and off. -->
+        <desktop:Extension Category="windows.startupTask" Executable="HeatPadRGB.exe" EntryPoint="Windows.FullTrustApplication">
+          <desktop:StartupTask TaskId="HeatPadRGB" Enabled="true" DisplayName="HeatPad RGB" />
+        </desktop:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>
