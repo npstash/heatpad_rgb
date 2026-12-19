@@ -1,5 +1,16 @@
 # Releases
 
+## 0.4.0 — 2026-12-19 — f113dee7c499
+
+### Functional changes
+- A second run of the installer repairs the installation, and a new build of the same version replaces the installed one. Neither asks a question.
+- The installer stops the running app before it changes the files. It does not ask to close the app.
+- A silent install (msiexec /qn) turns on Start at logon. The property AUTOSTART=0 turns it off.
+
+### UI changes
+- The last page of the installer has two checkboxes: start the app now, and start the app at logon. Both are on.
+- The progress bar of the installer does not wait at the start: the installer makes no system restore point and does not use the Restart Manager.
+
 ## 0.3.0 — 2026-12-19 — 4218ad404abf
 
 ### Functional changes
