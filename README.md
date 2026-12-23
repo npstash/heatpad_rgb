@@ -10,8 +10,6 @@ Razer Laptop Cooling Pad: green when cool, red when hot.
 
 ![The strip changes from green to red under CPU load](docs/media/demo.gif)
 
-[Full-quality video (MP4)](docs/media/demo.mp4)
-
 ## Features
 
 - **Live CPU and GPU temperature on the pad.** The strip updates 4 times a second.
