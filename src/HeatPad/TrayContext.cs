@@ -238,6 +238,8 @@ internal sealed class TrayContext : ApplicationContext
         {
             lines.Add(new StatusLine(Ok: false, Text: $"Temperatures: {_temperatureError} ({_source.Description})."));
         }
+        bool? padConnected = CoolingPadConnected();
+        lines.Add(new StatusLine(Ok: padConnected == true, Text: CoolingPadLine(padConnected)));
         (bool dotNetOk, string dotNet) = DotNetFramework();
         lines.Add(new StatusLine(Ok: dotNetOk, Text: dotNet));
 
@@ -253,6 +255,17 @@ internal sealed class TrayContext : ApplicationContext
             _statusWindow = null;
         }
     }
+
+    /// <summary>Gives true if the cooling pad is connected, or null if Windows gives no device list.</summary>
+    private static bool? CoolingPadConnected() =>
+        UsbDevices.PresentInstanceIds() is { } ids ? CoolingPadPresence.IsConnected(ids) : null;
+
+    private static string CoolingPadLine(bool? connected) => connected switch
+    {
+        true => "Cooling pad: connected.",
+        false => $"Cooling pad: not connected ({CoolingPadPresence.UsbIdText}).",
+        null => "Cooling pad: Windows gives no list of the USB devices.",
+    };
 
     /// <summary>Stops the app, e.g. when the installer asks for it.</summary>
     public void RequestExit() => Stop();
@@ -394,6 +407,11 @@ internal sealed class TrayContext : ApplicationContext
         _deviceResults = string.Join(", ", allResults);
 
         string text = $"{temperatureText}\n{_chroma.Status}";
+        if (CoolingPadConnected() == false)
+        {
+            // The Chroma SDK accepts the effect also without the pad.
+            text += "\nCooling pad: not connected";
+        }
         SetText(results.Count == 0 ? text : $"{text}\n{string.Join(", ", results)}");
     }
 

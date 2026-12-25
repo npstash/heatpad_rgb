@@ -72,7 +72,7 @@ Point at the icon to see the temperatures and the Chroma state. Right-click the 
 | Item | Action |
 |---|---|
 | On | On: the strip shows the temperature. Off: Synapse controls the lighting of the pad. The app starts with On. |
-| Status | Shows if the app and each requirement work: Chroma, CPU and GPU temperature, .NET Framework. Also shows the version and a link to this page. |
+| Status | Shows if the app and each requirement work: Chroma, CPU and GPU temperature, the cooling pad, .NET Framework. Also shows the version and a link to this page. |
 | Start at logon... | Opens **Settings > Apps > Startup**. There, switch **HeatPad RGB** on or off. |
 | Uninstall... | Opens **Settings > Apps > Installed apps**. There, remove **HeatPad RGB**. |
 | Exit | Stops the app. Synapse controls the lighting again. |

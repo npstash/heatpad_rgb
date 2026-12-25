@@ -58,3 +58,5 @@
 - 20261219-39 Nestor e3f67c535379 Apply a higher normalized load at once; let a lower load fall by 0.2 per second until it reaches the reading or a higher reading comes
 - 20261219-40 Nestor 84d9f0b723f6 Let the shown load fall by 0.15 per second
 - 20261219-41 Nestor e274caba530c License the source under the MIT License; the third-party parts keep their own licenses
+- 20261225-01 Nestor 882085c5960e Detect the cooling pad by its USB ID VID_1532&PID_0F43 in the present USB devices; the Status window shows a missing pad as an error
+- 20261225-02 Nestor 882085c5960e While the pad is missing, keep the updates; show the missing pad only in the Status window and the tooltip
